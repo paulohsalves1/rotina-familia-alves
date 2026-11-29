@@ -469,24 +469,6 @@
     }
     .hoje-mini-pendencias-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 
-    .timeline-feed { position: relative; margin-top: 6px; }
-    .timeline-row {
-      display: flex; gap: 11px; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); align-items: flex-start;
-    }
-    .timeline-row:last-child { border-bottom: none; padding-bottom: 2px; }
-    .timeline-time-col {
-      width: 68px; flex-shrink: 0; font-size: 11px; font-weight: 800;
-      color: var(--primary-dark); background: var(--primary-soft);
-      padding: 4px 5px; border-radius: 10px; text-align: center; margin-top: 1px; line-height: 1.25;
-    }
-    .timeline-main-col { flex: 1; min-width: 0; }
-    .timeline-title-line {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      font-size: 14px; font-weight: 700; color: var(--text-main);
-    }
-    .timeline-title-line.done { text-decoration: line-through; color: var(--text-muted); }
-    .timeline-meta { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
-
     .logistica-box {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--primary-soft);
       padding: 12px; border-radius: 16px; font-size: 14px; margin-bottom: 12px; border: 1px solid var(--primary-border);
@@ -1017,16 +999,6 @@
           <div id="mural-list"></div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2>🗓️ Linha do Tempo · Dia & Missões</h2>
-            <div class="btn-group-mini">
-              <button type="button" class="btn-mini" onclick="openModalAgenda(null, hojeSelectedDateISO)">+ Compromisso</button>
-            </div>
-          </div>
-          <p class="hint">Compromissos da família, individuais e missões da Duda em ordem do dia.</p>
-          <div id="hoje-timeline-list" class="timeline-feed"></div>
-        </div>
       </section>
 
       <!-- ABA 2: FAMÍLIA -->
@@ -5207,69 +5179,6 @@
             </div>
           `).join('')
         : '<p class="hint" style="margin:0;">Nenhum recado registrado neste dia.</p>';
-
-      const timelineItems = [];
-      const memberMeta = buildMemberMetaCache();
-
-      dayEvents.forEach(ev => {
-        const cat = ev.categoria === 'Casal' ? 'Família' : (ev.categoria || 'Família');
-        const meta = memberMeta[cat] || { emoji: '📌', cor: '#4A7C59' };
-        const recLabel = getRecorrenciaLabel(ev.recorrencia);
-        timelineItems.push({
-          sortKey: ev.time || '00:00',
-          timeBadge: ev.time || 'Dia todo',
-          title: ev.titulo,
-          tag: `${meta.emoji} ${cat}`,
-          tagColor: meta.cor,
-          subMeta: recLabel ? recLabel : 'Compromisso agendado',
-          done: false,
-          isMission: false,
-          id: ev.id
-        });
-      });
-
-      const turnoHorarioMap = { 'Manhã': '07:45', 'Tarde': '14:00', 'Noite': '19:30' };
-      appState.missoes.forEach(m => {
-        const isDone = doneIds.includes(m.id);
-        const descText = (m.descricao || '').trim();
-        timelineItems.push({
-          sortKey: turnoHorarioMap[m.turno] || '12:00',
-          timeBadge: m.turno,
-          title: `${m.emoji} ${m.titulo}`,
-          tag: '🌟 Duda',
-          tagColor: '#C96A48',
-          subMeta: isDone ? 'Missão concluída (+1 ⭐)' : `Missão · Turno da ${m.turno}`,
-          descText,
-          done: isDone,
-          isMission: true,
-          id: m.id
-        });
-      });
-
-      timelineItems.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
-
-      document.getElementById('hoje-timeline-list').innerHTML = timelineItems.length
-        ? timelineItems.map(it => `
-            <div class="timeline-row">
-              <div class="timeline-time-col">${escapeHTML(it.timeBadge)}</div>
-              <div class="timeline-main-col">
-                <div class="timeline-title-line ${it.done ? 'done' : ''}">
-                  <span class="agenda-tag" style="background:${escapeHTML(it.tagColor)}1A; color:${escapeHTML(it.tagColor)};">${escapeHTML(it.tag)}</span>
-                  <span>${it.isMission ? (it.done ? '✅ ' : '⬜ ') : ''}${escapeHTML(it.title)}</span>
-                  ${it.isMission && it.descText ? `<button type="button" class="btn-mission-detail" onclick="openModalDetalheMissao(${it.id})">ℹ️ Detalhes</button>` : ''}
-                </div>
-                ${it.isMission && it.descText ? `<span class="mission-desc-preview">${escapeHTML(it.descText)}</span>` : ''}
-                <div class="timeline-meta">${escapeHTML(it.subMeta)}</div>
-              </div>
-              ${!it.isMission ? `
-                <span class="item-actions-inline">
-                  <span class="act-icon" title="Editar" onclick="openModalAgenda(${it.id})">✏️</span>
-                  <span class="act-icon" title="Excluir" onclick="deleteAgenda(${it.id})">🗑️</span>
-                </span>
-              ` : ''}
-            </div>
-          `).join('')
-        : '<p class="hint" style="margin:0;">Nada agendado para este dia.</p>';
     }
 
     function renderCalendar() {
