@@ -1232,6 +1232,16 @@
         <div id="apoio-agenda-list" class="agenda-list"></div>
       </div>
 
+      <!-- MURAL RÁPIDO DO DIA NA REDE DE APOIO -->
+      <div class="card card-note">
+        <div class="card-header">
+          <h2 id="apoio-mural-title">📌 Mural do Dia</h2>
+          <button type="button" class="btn-mini" onclick="openModalMuralApoio()">+ Recado</button>
+        </div>
+        <p class="hint" style="margin-bottom:8px;">Deixe uma nota rápida para os pais ou confira os avisos do dia.</p>
+        <div id="apoio-mural-list"></div>
+      </div>
+
       <!-- REMÉDIOS ATIVOS -->
       <div class="card">
         <div class="card-header">
@@ -2947,6 +2957,16 @@
         txt += `• Nenhum remédio ativo.\n`;
       }
 
+      const muralApoioDia = (appState.mural || []).filter(m => !m.date || m.date === iso);
+      txt += `\n*📌 MURAL DO DIA*\n`;
+      if (muralApoioDia.length) {
+        muralApoioDia.forEach(m => {
+          txt += `• ${m.autor}: ${m.texto}\n`;
+        });
+      } else {
+        txt += `• Nenhum recado registrado neste dia.\n`;
+      }
+
       txt += `\n*🩺 EMERGÊNCIA & ALERGIAS*\n`;
       txt += `• ⚠️ Alergias: ${f.alergias || 'Nenhuma'}\n`;
       txt += `• Tipo Sanguíneo: ${f.tipoSanguineo || '-'}\n`;
@@ -3653,6 +3673,48 @@
     function deleteMural(id) {
       appState.mural = appState.mural.filter(m => m.id !== id);
       saveState(['mural']);
+    }
+
+    function openModalMuralApoio(editId = null) {
+      const item = editId ? appState.mural.find(m => m.id === editId) : null;
+      const savedCaregiver = localStorage.getItem('familia_alves_caregiver_name') || '';
+      const defaultAutor = item ? item.autor : savedCaregiver;
+      const targetDate = apoioSelectedDateISO || getTodayISO();
+
+      openSheet(item ? 'Editar Recado ✏️' : `Recado no Mural · ${formatShortBR(targetDate)}`, `
+        <label>Quem está deixando o recado?</label>
+        <div class="chip-group" style="margin-bottom:8px;">
+          ${['Vovó', 'Vovô', 'Babá', 'Tia'].map(role => `
+            <button type="button" class="chip-opt ${defaultAutor === role ? 'selected' : ''}" onclick="selectApoioAuthorPreset(this, '${role}')">👵 ${role}</button>
+          `).join('')}
+        </div>
+        <input type="text" id="inp-mural-apoio-autor" value="${escapeHTML(defaultAutor)}" placeholder="Digite seu nome ou parentesco (ex: Vovó Maria, Babá Ana)..." />
+        <label>Nota Rápida / Recado</label>
+        <textarea id="inp-mural-apoio-texto" rows="3" placeholder="Ex: Almoçou bem, dormiu às 14h ou precisa levar agasalho...">${escapeHTML(item ? item.texto : '')}</textarea>
+      `, () => {
+        const autor = document.getElementById('inp-mural-apoio-autor').value.trim();
+        const texto = document.getElementById('inp-mural-apoio-texto').value.trim();
+        if (!autor) { showSheetError('Por favor, informe seu nome ou quem está escrevendo.'); return false; }
+        if (!texto) { showSheetError('Escreva uma mensagem para o mural.'); return false; }
+
+        localStorage.setItem('familia_alves_caregiver_name', autor);
+        if (item) {
+          item.autor = autor;
+          item.texto = texto;
+        } else {
+          appState.mural.unshift({ id: Date.now(), autor, texto, date: targetDate, origem: 'apoio' });
+        }
+        saveState(['mural']);
+        showToast(item ? 'Recado atualizado!' : 'Recado fixado no mural!');
+      });
+    }
+
+    function selectApoioAuthorPreset(el, name) {
+      const group = el.parentElement;
+      group.querySelectorAll('.chip-opt').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      const inp = document.getElementById('inp-mural-apoio-autor');
+      if (inp) inp.value = name;
     }
 
     // ============================================================================
@@ -5636,6 +5698,26 @@
         <p><strong>Pediatra:</strong> ${escapeHTML(s.ficha.pediatra)}</p>
         <p><strong>Plano / Cart.:</strong> ${escapeHTML(s.ficha.plano)}</p>
       `;
+
+      const apoioMuralTitle = document.getElementById('apoio-mural-title');
+      if (apoioMuralTitle) {
+        apoioMuralTitle.textContent = isToday ? '📌 Mural de Hoje' : `📌 Mural · ${formatShortBR(iso)}`;
+      }
+      const apoioMuralList = document.getElementById('apoio-mural-list');
+      if (apoioMuralList) {
+        const muralDoDia = (appState.mural || []).filter(m => !m.date || m.date === iso);
+        apoioMuralList.innerHTML = muralDoDia.length
+          ? muralDoDia.map(m => `
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:7px 0; border-bottom:1px solid rgba(133,77,14,0.12); font-size:14px;">
+                <div><strong>${escapeHTML(m.autor)}:</strong> ${escapeHTML(m.texto)}</div>
+                <span class="item-actions-inline">
+                  <span class="act-icon" title="Editar" onclick="openModalMuralApoio(${m.id})">✏️</span>
+                  <span class="act-icon" title="Excluir" onclick="deleteMural(${m.id})">🗑️</span>
+                </span>
+              </div>
+            `).join('')
+          : '<p class="hint" style="margin:0;">Nenhum recado registrado neste dia.</p>';
+      }
     }
 
     function renderAdminDuda() {
