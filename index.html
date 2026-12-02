@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.53 - 02/12/2026 01:00
+  - Versão atual: V3.54 - 02/12/2026 15:37
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -940,7 +940,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.53 - 02/12/2026 01:00</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.54 - 02/12/2026 15:37</div>
     </div>
   </div>
 
@@ -1384,7 +1384,7 @@
       appId: "1:809425013156:web:71b324195a355ac29ad931"
     };
 
-    const APP_VERSION_LABEL = "V3.53 - 02/12/2026 01:00";
+    const APP_VERSION_LABEL = "V3.54 - 02/12/2026 15:37";
 
     const FINANCAS_BRIDGE_CONFIG = {
       dbUrl: "https://financas-paulo-isabela-default-rtdb.firebaseio.com",
@@ -5080,6 +5080,85 @@
       `, null, 'Fechar');
     }
 
+    function openModalEditarStarLog(logId) {
+      const log = (appState.historicoEstrelas || []).find(h => h.id === logId);
+      if (!log) return;
+
+      const isRedeem = log.tipo === 'redeem';
+      const initialType = isRedeem ? 'redeem' : ((log.tipo === 'penalty' || log.delta < 0) ? 'penalty' : 'bonus');
+      const initialQtd = Math.max(1, Math.abs(Number(log.delta) || 1));
+
+      openSheet('Editar Lançamento de Estrelas ✏️', `
+        <p class="hint">O saldo atual da Duda (<strong>⭐ ${appState.estrelasTotais || 0}</strong>) será recalculado automaticamente com a diferença.</p>
+        ${!isRedeem ? `
+          <label>Tipo de Lançamento</label>
+          <div class="chip-group">
+            <button type="button" class="chip-opt ${initialType === 'bonus' ? 'selected' : ''}" data-val="bonus" onclick="selectChip(this, 'inp-edit-star-tipo')">🌟 Bônus (+)</button>
+            <button type="button" class="chip-opt penalty ${initialType === 'penalty' ? 'selected' : ''}" data-val="penalty" onclick="selectChip(this, 'inp-edit-star-tipo')">⚠️ Penalidade (-)</button>
+          </div>
+          <input type="hidden" id="inp-edit-star-tipo" value="${initialType}" />
+        ` : `
+          <input type="hidden" id="inp-edit-star-tipo" value="redeem" />
+        `}
+        <label>Quantidade de Estrelas</label>
+        <input type="number" min="1" max="9999" inputmode="numeric" id="inp-edit-star-qtd" value="${initialQtd}" />
+        <label>Motivo (obrigatório · aparece para a Duda)</label>
+        <input type="text" id="inp-edit-star-motivo" value="${escapeHTML(log.motivo || '')}" placeholder="Descreva o motivo do lançamento..." />
+      `, () => {
+        const novoTipo = document.getElementById('inp-edit-star-tipo').value;
+        const novaQtd = parseInt(document.getElementById('inp-edit-star-qtd').value, 10);
+        const novoMotivo = document.getElementById('inp-edit-star-motivo').value.trim();
+
+        if (isNaN(novaQtd) || novaQtd < 1) {
+          showSheetError('Informe uma quantidade de estrelas maior que zero.');
+          return false;
+        }
+        if (!novoMotivo) {
+          showSheetError('Escreva o motivo para manter a transparência com a Duda.');
+          return false;
+        }
+
+        const oldDelta = Number(log.delta) || 0;
+        const newDelta = novoTipo === 'bonus' ? novaQtd : -novaQtd;
+        const diff = newDelta - oldDelta;
+
+        appState.estrelasTotais = Math.max(0, (appState.estrelasTotais || 0) + diff);
+        log.tipo = novoTipo;
+        log.delta = newDelta;
+        log.motivo = novoMotivo;
+        if (novoTipo === 'penalty') {
+          log.vistaPelaDuda = false;
+        }
+
+        saveState(['estrelasTotais', 'historicoEstrelas']);
+        showToast('Lançamento atualizado e saldo recalculado!');
+      });
+    }
+
+    function deleteStarLog(logId) {
+      const log = (appState.historicoEstrelas || []).find(h => h.id === logId);
+      if (!log) return;
+
+      const oldDelta = Number(log.delta) || 0;
+      const absQtd = Math.abs(oldDelta);
+      const effectDesc = oldDelta > 0
+        ? `Isso vai descontar ${absQtd} ${absQtd === 1 ? 'estrela' : 'estrelas'} do saldo atual da Duda.`
+        : (oldDelta < 0 ? `Isso vai devolver ${absQtd} ${absQtd === 1 ? 'estrela' : 'estrelas'} ao saldo atual da Duda.` : '');
+
+      openConfirmSheet(
+        'Excluir Lançamento',
+        `Remover "${log.motivo}" do extrato? ${effectDesc}`,
+        () => {
+          appState.estrelasTotais = Math.max(0, (appState.estrelasTotais || 0) - oldDelta);
+          appState.historicoEstrelas = (appState.historicoEstrelas || []).filter(h => h.id !== logId);
+          saveState(['estrelasTotais', 'historicoEstrelas']);
+          showToast('Lançamento excluído e saldo recalculado!');
+        },
+        'Excluir',
+        true
+      );
+    }
+
     function resetEstrelas() {
       openConfirmSheet('Zerar Saldo de Estrelas', 'Zerar o saldo acumulado de estrelas da Duda?', () => {
         appState.estrelasTotais = 0;
@@ -6041,7 +6120,7 @@
             const sign = h.delta > 0 ? `+${h.delta}` : `${h.delta}`;
             return `
               <div class="star-log-row ${isPen ? 'penalty' : ''}">
-                <div>
+                <div style="flex:1; min-width:0;">
                   <strong>${isPen ? '⚠️ Penalidade' : (h.tipo === 'redeem' ? '🎁 Resgate' : '🌟 Bônus')}</strong>
                   <div style="font-size:13px; margin-top:2px;">${escapeHTML(h.motivo)}</div>
                   <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
@@ -6049,7 +6128,13 @@
                     ${isPen ? (h.vistaPelaDuda ? ' · 👀 Duda já leu' : ' · 🔔 Visível no topo da Duda') : ''}
                   </div>
                 </div>
-                <span class="star-log-delta">${sign} ⭐</span>
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0;">
+                  <span class="star-log-delta">${sign} ⭐</span>
+                  <span class="item-actions-inline">
+                    <span class="act-icon" title="Editar lançamento" onclick="openModalEditarStarLog(${h.id})">✏️</span>
+                    <span class="act-icon" title="Excluir lançamento" onclick="deleteStarLog(${h.id})">🗑️</span>
+                  </span>
+                </div>
               </div>
             `;
           }).join('')
