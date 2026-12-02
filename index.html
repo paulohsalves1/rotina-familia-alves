@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.52 - 29/11/2026 01:50
+  - Versão atual: V3.53 - 02/12/2026 01:00
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -427,6 +427,23 @@
     }
 
     /* DETALHAMENTO DAS MISSÕES (PILLS & CARDS DE DETALHE) */
+    .mission-freq-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .mission-freq-badge.oneoff {
+      background: var(--note-bg);
+      color: var(--note-text);
+      border-color: var(--note-border);
+    }
     .mission-desc-preview {
       display: block;
       font-size: 12px;
@@ -923,7 +940,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.52 - 29/11/2026 01:50</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.53 - 02/12/2026 01:00</div>
     </div>
   </div>
 
@@ -1174,10 +1191,10 @@
 
         <div class="card">
           <div class="card-header">
-            <h2>🌟 Missões Recorrentes</h2>
+            <h2>🌟 Missões da Duda</h2>
             <button type="button" class="btn-mini" onclick="openModalMissao()">+ Missão</button>
           </div>
-          <p class="hint">Cada missão concluída rende +1 estrela na hora para a Duda. Reiniciam todo dia. Use ✏️ para adicionar detalhamento.</p>
+          <p class="hint">Cada missão concluída rende +1 estrela na hora. Suporta missões diárias, semanais, mensais, extraordinárias ou por data.</p>
           <div id="admin-missoes-list"></div>
         </div>
       </section>
@@ -1367,7 +1384,7 @@
       appId: "1:809425013156:web:71b324195a355ac29ad931"
     };
 
-    const APP_VERSION_LABEL = "V3.52 - 29/11/2026 01:50";
+    const APP_VERSION_LABEL = "V3.53 - 02/12/2026 01:00";
 
     const FINANCAS_BRIDGE_CONFIG = {
       dbUrl: "https://financas-paulo-isabela-default-rtdb.firebaseio.com",
@@ -1653,10 +1670,10 @@
       ],
       metaDestaqueId: null,
       missoes: [
-        { id: 1, turno: "Manhã", titulo: "Escovar os dentes", emoji: "🪥", descricao: "Escovar bem os dentes de cima e de baixo por 2 minutinhos e enxaguar." },
-        { id: 2, turno: "Manhã", titulo: "Arrumar a cama", emoji: "🛏️", descricao: "Esticar o lençol, ajeitar o travesseiro e colocar a coberta dobrada." },
-        { id: 3, turno: "Tarde", titulo: "Fazer lição de casa", emoji: "📚", descricao: "Fazer a tarefa da escola com calma e guardar o estojo na mochila." },
-        { id: 4, turno: "Noite", titulo: "Guardar os brinquedos", emoji: "🧸", descricao: "Recolher todos os brinquedos do chão e colocar na caixa antes de dormir." }
+        { id: 1, turno: "Manhã", titulo: "Escovar os dentes", emoji: "🪥", frequenciaTipo: "diaria", descricao: "Escovar bem os dentes de cima e de baixo por 2 minutinhos e enxaguar." },
+        { id: 2, turno: "Manhã", titulo: "Arrumar a cama", emoji: "🛏️", frequenciaTipo: "diaria", descricao: "Esticar o lençol, ajeitar o travesseiro e colocar a coberta dobrada." },
+        { id: 3, turno: "Tarde", titulo: "Fazer lição de casa", emoji: "📚", frequenciaTipo: "diaria", descricao: "Fazer a tarefa da escola com calma e guardar o estojo na mochila." },
+        { id: 4, turno: "Noite", titulo: "Guardar os brinquedos", emoji: "🧸", frequenciaTipo: "diaria", descricao: "Recolher todos os brinquedos do chão e colocar na caixa antes de dormir." }
       ],
       missoesHistorico: {}
     };
@@ -4746,6 +4763,77 @@
     // ============================================================================
     // 15. MISSÕES, DETALHAMENTO, DIA CLICÁVEL NA SEMANA, METAS & DESEJOS
     // ============================================================================
+    const WEEKDAY_ORDER_SEG_DOM = [
+      { dow: 1, label: 'Seg' },
+      { dow: 2, label: 'Ter' },
+      { dow: 3, label: 'Qua' },
+      { dow: 4, label: 'Qui' },
+      { dow: 5, label: 'Sex' },
+      { dow: 6, label: 'Sáb' },
+      { dow: 0, label: 'Dom' }
+    ];
+
+    function isMissionActiveOnDate(m, isoStr) {
+      if (!m) return false;
+      const tipo = m.frequenciaTipo || 'diaria';
+      if (tipo === 'diaria') return true;
+      if (tipo === 'semanal') {
+        const d = parseISOToLocalDate(isoStr);
+        const dow = d.getDay();
+        const dias = Array.isArray(m.diasSemana) ? m.diasSemana.map(Number) : [];
+        return dias.includes(dow);
+      }
+      if (tipo === 'mensal') {
+        const d = parseISOToLocalDate(isoStr);
+        return d.getDate() === Number(m.diaMes);
+      }
+      if (tipo === 'extraordinaria' || tipo === 'data_especifica') {
+        return Boolean(m.dataUnica && m.dataUnica === isoStr);
+      }
+      return true;
+    }
+
+    function getMissionsForDate(isoStr) {
+      return (appState.missoes || []).filter(m => isMissionActiveOnDate(m, isoStr));
+    }
+
+    function getMissionFreqShortLabel(m) {
+      const tipo = m.frequenciaTipo || 'diaria';
+      if (tipo === 'diaria') return 'Diária';
+      if (tipo === 'semanal') {
+        const dias = Array.isArray(m.diasSemana) ? m.diasSemana.map(Number) : [];
+        const nomes = WEEKDAY_ORDER_SEG_DOM.filter(d => dias.includes(d.dow)).map(d => d.label);
+        return nomes.length ? nomes.join(', ') : 'Semanal';
+      }
+      if (tipo === 'mensal') {
+        return `Dia ${Number(m.diaMes) || 1}`;
+      }
+      if (tipo === 'extraordinaria') {
+        return m.dataUnica === getTodayISO() ? '⚡ Só hoje' : `⚡ ${formatShortBR(m.dataUnica)}`;
+      }
+      if (tipo === 'data_especifica') {
+        return `📅 ${formatShortBR(m.dataUnica)}`;
+      }
+      return 'Diária';
+    }
+
+    function formatMissionAdminBadge(m) {
+      const tipo = m.frequenciaTipo || 'diaria';
+      const turno = m.turno || 'Manhã';
+      if (tipo === 'diaria') return `[${turno}]`;
+      if (tipo === 'semanal') return `[${turno} · ${getMissionFreqShortLabel(m)}]`;
+      if (tipo === 'mensal') return `[${turno} · ${getMissionFreqShortLabel(m)}]`;
+      if (tipo === 'extraordinaria') {
+        return m.dataUnica === getTodayISO()
+          ? `[⚡ Só hoje · ${turno}]`
+          : `[⚡ ${formatShortBR(m.dataUnica)} · ${turno}]`;
+      }
+      if (tipo === 'data_especifica') {
+        return `[📅 ${formatShortBR(m.dataUnica)} · ${turno}]`;
+      }
+      return `[${turno}]`;
+    }
+
     function getCompletedIdsForDate(isoStr) {
       if (appState.missoesHistorico && Array.isArray(appState.missoesHistorico[isoStr])) {
         return appState.missoesHistorico[isoStr];
@@ -4759,7 +4847,7 @@
     function computeDudaStatsAndMedals() {
       const today = getTodayISO();
       const thisMon = getMondayOfWeekISO(today);
-      const totalMissions = (appState.missoes || []).length || 1;
+      const fallbackDailyCount = (appState.missoes || []).filter(m => (m.frequenciaTipo || 'diaria') === 'diaria').length || 1;
 
       let totalHistoricoEstrelas = 0;
       Object.values(appState.missoesHistorico || {}).forEach(arr => {
@@ -4774,16 +4862,21 @@
       for (let w = 1; w <= 8; w++) {
         const mon = addDaysISO(thisMon, -7 * w);
         let sum = 0;
-        getWeekDatesArray(mon).forEach(d => { sum += getCompletedIdsForDate(d).length; });
-        const maxWeek = totalMissions * 7;
+        let maxWeek = 0;
+        getWeekDatesArray(mon).forEach(d => {
+          const dayMissions = getMissionsForDate(d);
+          const doneIds = getCompletedIdsForDate(d);
+          maxWeek += dayMissions.length;
+          sum += dayMissions.filter(m => doneIds.includes(m.id)).length;
+        });
         if (sum >= maxWeek && maxWeek > 0) hasPerfectWeek = true;
         if (w <= 4) recent4WeeksStars += sum;
-        if (sum >= Math.ceil(maxWeek * 0.8)) {
+        if (maxWeek > 0 && sum >= Math.ceil(maxWeek * 0.8)) {
           if (streakAbove80 === w - 1) streakAbove80++;
         }
       }
 
-      const avgStarsPerWeek = recent4WeeksStars > 0 ? Math.max(1, Math.round(recent4WeeksStars / 4)) : Math.max(1, totalMissions * 5);
+      const avgStarsPerWeek = recent4WeeksStars > 0 ? Math.max(1, Math.round(recent4WeeksStars / 4)) : Math.max(1, fallbackDailyCount * 5);
 
       const medals = [
         { id: 'perfect', icon: '🔥', label: 'Semana Perfeita (100%)', unlocked: hasPerfectWeek },
@@ -4848,10 +4941,11 @@
       if (!m) return;
       const turnoIcon = m.turno === 'Manhã' ? '☀️' : (m.turno === 'Tarde' ? '🌤️' : '🌙');
       const desc = (m.descricao || '').trim();
+      const freqLabel = getMissionFreqShortLabel(m);
 
       openSheet(`${m.emoji} ${m.titulo}`, `
         <div class="mission-detail-sheet-box">
-          <span class="hoje-status-pill" style="margin-bottom:4px;">${turnoIcon} Turno da ${escapeHTML(m.turno)} · +1 ⭐</span>
+          <span class="hoje-status-pill" style="margin-bottom:4px;">${turnoIcon} ${escapeHTML(m.turno)} · ${escapeHTML(freqLabel)} · +1 ⭐</span>
           <p>${desc ? escapeHTML(desc) : 'Nenhum detalhamento extra cadastrado para esta missão.'}</p>
         </div>
       `, null, 'Fechar');
@@ -4864,7 +4958,7 @@
         return;
       }
       const m = appState.missoes.find(item => item.id === id);
-      if (!m) return;
+      if (!m || !isMissionActiveOnDate(m, today)) return;
 
       const list = [...getCompletedIdsForDate(today)];
       const idx = list.indexOf(id);
@@ -4897,7 +4991,7 @@
       const today = getTodayISO();
       if (isoStr > today) return;
       const m = (appState.missoes || []).find(item => item.id === missaoId);
-      if (!m) return;
+      if (!m || !isMissionActiveOnDate(m, isoStr)) return;
 
       const list = [...getCompletedIdsForDate(isoStr)];
       const idx = list.indexOf(missaoId);
@@ -5084,11 +5178,31 @@
       saveState(['desejos', 'metaDestaqueId']);
     }
 
+    function selectMissionFreqMode(btn, mode) {
+      selectChip(btn, 'inp-mis-freq-tipo');
+      ['diaria', 'semanal', 'mensal', 'extraordinaria', 'data_especifica'].forEach(k => {
+        const box = document.getElementById(`mis-freq-panel-${k}`);
+        if (box) box.classList.toggle('hidden', k !== mode);
+      });
+    }
+
+    function toggleMissionWeekdayChip(btn) {
+      btn.classList.toggle('selected');
+    }
+
     function openModalMissao(editId = null) {
       const item = editId ? appState.missoes.find(m => m.id === editId) : null;
+      const today = getTodayISO();
       const defaultTurno = item ? item.turno : 'Manhã';
       const defaultEmoji = item ? item.emoji : '⭐';
-      openSheet(item ? 'Editar Missão ✏️' : 'Nova Missão Recorrente', `
+      const defaultFreq = item ? (item.frequenciaTipo || 'diaria') : 'diaria';
+      const defaultDiasSemana = (item && Array.isArray(item.diasSemana)) ? item.diasSemana.map(Number) : [3, 6];
+      const defaultDiaMes = (item && item.diaMes) ? Number(item.diaMes) : 15;
+      const defaultDataUnica = (item && item.dataUnica && item.frequenciaTipo === 'data_especifica')
+        ? item.dataUnica
+        : addDaysISO(today, 1);
+
+      openSheet(item ? 'Editar Missão ✏️' : 'Nova Missão da Duda', `
         <label>Turno</label>
         <div class="chip-group">
           <button type="button" class="chip-opt ${defaultTurno === 'Manhã' ? 'selected' : ''}" data-val="Manhã" onclick="selectChip(this, 'inp-mis-turno')">☀️ Manhã</button>
@@ -5096,30 +5210,117 @@
           <button type="button" class="chip-opt ${defaultTurno === 'Noite' ? 'selected' : ''}" data-val="Noite" onclick="selectChip(this, 'inp-mis-turno')">🌙 Noite</button>
         </div>
         <input type="hidden" id="inp-mis-turno" value="${escapeHTML(defaultTurno)}" />
+
+        <label>Frequência da Missão</label>
+        <div class="chip-group">
+          <button type="button" class="chip-opt ${defaultFreq === 'diaria' ? 'selected' : ''}" data-val="diaria" onclick="selectMissionFreqMode(this, 'diaria')">🔁 Diária</button>
+          <button type="button" class="chip-opt ${defaultFreq === 'semanal' ? 'selected' : ''}" data-val="semanal" onclick="selectMissionFreqMode(this, 'semanal')">🗓️ Semanal</button>
+          <button type="button" class="chip-opt ${defaultFreq === 'mensal' ? 'selected' : ''}" data-val="mensal" onclick="selectMissionFreqMode(this, 'mensal')">📆 Mensal</button>
+          <button type="button" class="chip-opt ${defaultFreq === 'extraordinaria' ? 'selected' : ''}" data-val="extraordinaria" onclick="selectMissionFreqMode(this, 'extraordinaria')">⚡ Só hoje</button>
+          <button type="button" class="chip-opt ${defaultFreq === 'data_especifica' ? 'selected' : ''}" data-val="data_especifica" onclick="selectMissionFreqMode(this, 'data_especifica')">📅 Data específica</button>
+        </div>
+        <input type="hidden" id="inp-mis-freq-tipo" value="${escapeHTML(defaultFreq)}" />
+
+        <div id="mis-freq-panel-diaria" class="${defaultFreq === 'diaria' ? '' : 'hidden'}">
+          <p class="hint" style="margin-top:6px;">🔁 Aparece todos os dias na rotina fixa da Duda.</p>
+        </div>
+
+        <div id="mis-freq-panel-semanal" class="${defaultFreq === 'semanal' ? '' : 'hidden'}">
+          <label>Dias da semana em que aparece</label>
+          <div class="chip-group" id="mis-weekdays-group">
+            ${WEEKDAY_ORDER_SEG_DOM.map(d => `
+              <button type="button" class="chip-opt ${defaultDiasSemana.includes(d.dow) ? 'selected' : ''}" data-dow="${d.dow}" onclick="toggleMissionWeekdayChip(this)">${d.label}</button>
+            `).join('')}
+          </div>
+          <p class="hint" style="margin-top:4px;">Nos outros dias da semana ela não aparece e não desconta na meta diária.</p>
+        </div>
+
+        <div id="mis-freq-panel-mensal" class="${defaultFreq === 'mensal' ? '' : 'hidden'}">
+          <label>Dia do mês (1 a 31)</label>
+          <input type="number" id="inp-mis-dia-mes" min="1" max="31" value="${defaultDiaMes}" placeholder="Ex: 15" />
+          <p class="hint" style="margin-top:4px;">Aparece automaticamente todo mês quando bater esse dia.</p>
+        </div>
+
+        <div id="mis-freq-panel-extraordinaria" class="${defaultFreq === 'extraordinaria' ? '' : 'hidden'}">
+          <p class="hint" style="margin-top:6px;">⚡ Tarefa avulsa vinculada apenas à data de hoje (<strong>${formatShortBR(item && item.frequenciaTipo === 'extraordinaria' && item.dataUnica ? item.dataUnica : today)}</strong>), sem repetição.</p>
+        </div>
+
+        <div id="mis-freq-panel-data_especifica" class="${defaultFreq === 'data_especifica' ? '' : 'hidden'}">
+          <label>Data única agendada (sem repetição)</label>
+          <input type="date" id="inp-mis-data-unica" value="${escapeHTML(defaultDataUnica)}" />
+        </div>
+
         <label>Ícone</label>
         <div class="chip-group">
-          ${['⭐', '🪥', '🛏️', '📚', '🧸', '🥗', '🚿', '🎒'].map(em => `
+          ${['⭐', '🪥', '🛏️', '📚', '🧸', '🥗', '🚿', '🎒', '🧴', '🧹', '👕', '🐶'].map(em => `
             <button type="button" class="chip-opt ${defaultEmoji === em ? 'selected' : ''}" data-val="${em}" onclick="selectChip(this, 'inp-mis-emoji')">${em}</button>
           `).join('')}
         </div>
         <input type="hidden" id="inp-mis-emoji" value="${escapeHTML(defaultEmoji)}" />
         <label>Nome da Missão</label>
-        <input type="text" id="inp-mis-titulo" value="${escapeHTML(item ? item.titulo : '')}" placeholder="Ex: Guardar os sapatos" />
+        <input type="text" id="inp-mis-titulo" value="${escapeHTML(item ? item.titulo : '')}" placeholder="Ex: Lavar o cabelo" />
         <label>Detalhamento / Como fazer (opcional)</label>
-        <textarea id="inp-mis-desc" rows="3" placeholder="Ex: Colocar os tênis na sapateira do corredor e guardar as meias no cesto.">${escapeHTML(item ? (item.descricao || '') : '')}</textarea>
+        <textarea id="inp-mis-desc" rows="3" placeholder="Ex: Lavar bem com shampoo, enxaguar e pentear antes de dormir.">${escapeHTML(item ? (item.descricao || '') : '')}</textarea>
       `, () => {
         const turno = document.getElementById('inp-mis-turno').value;
         const emoji = document.getElementById('inp-mis-emoji').value;
         const titulo = document.getElementById('inp-mis-titulo').value.trim();
         const descricao = document.getElementById('inp-mis-desc').value.trim();
+        const frequenciaTipo = document.getElementById('inp-mis-freq-tipo').value || 'diaria';
+
         if (!titulo) { showSheetError('Escreva o nome da missão.'); return false; }
+
+        let diasSemana = [];
+        let diaMes = null;
+        let dataUnica = '';
+
+        if (frequenciaTipo === 'semanal') {
+          const selectedBtns = document.querySelectorAll('#mis-weekdays-group .chip-opt.selected');
+          diasSemana = Array.from(selectedBtns).map(b => Number(b.getAttribute('data-dow')));
+          if (!diasSemana.length) {
+            showSheetError('Selecione pelo menos um dia da semana.');
+            return false;
+          }
+        } else if (frequenciaTipo === 'mensal') {
+          diaMes = parseInt(document.getElementById('inp-mis-dia-mes').value, 10);
+          if (isNaN(diaMes) || diaMes < 1 || diaMes > 31) {
+            showSheetError('Informe um dia do mês válido entre 1 e 31.');
+            return false;
+          }
+        } else if (frequenciaTipo === 'extraordinaria') {
+          dataUnica = (item && item.frequenciaTipo === 'extraordinaria' && item.dataUnica)
+            ? item.dataUnica
+            : getTodayISO();
+        } else if (frequenciaTipo === 'data_especifica') {
+          dataUnica = document.getElementById('inp-mis-data-unica').value;
+          if (!dataUnica) {
+            showSheetError('Escolha a data específica da missão.');
+            return false;
+          }
+        }
+
         if (item) {
           item.turno = turno;
           item.emoji = emoji;
           item.titulo = titulo;
           item.descricao = descricao;
+          item.frequenciaTipo = frequenciaTipo;
+          item.diasSemana = diasSemana;
+          item.diaMes = diaMes;
+          item.dataUnica = dataUnica;
         } else {
-          appState.missoes.push({ id: Date.now(), turno, titulo, emoji, descricao, done: false });
+          appState.missoes.push({
+            id: Date.now(),
+            turno,
+            titulo,
+            emoji,
+            descricao,
+            frequenciaTipo,
+            diasSemana,
+            diaMes,
+            dataUnica,
+            done: false
+          });
         }
         saveState(['missoes']);
         showToast(item ? 'Missão atualizada!' : 'Missão criada!');
@@ -5127,7 +5328,7 @@
     }
 
     function deleteMissao(id) {
-      openConfirmSheet('Remover Missão', 'Remover esta missão da rotina diária?', () => {
+      openConfirmSheet('Remover Missão', 'Remover esta missão da rotina da Duda?', () => {
         appState.missoes = appState.missoes.filter(m => m.id !== id);
         saveState(['missoes']);
         showToast('Missão removida.');
@@ -5137,18 +5338,23 @@
     function getPastWeeksSummary(numWeeks = 6) {
       const today = getTodayISO();
       const thisMon = getMondayOfWeekISO(today);
-      const totalMissions = (appState.missoes || []).length;
       const list = [];
       for (let w = 1; w <= numWeeks; w++) {
         const mon = addDaysISO(thisMon, -7 * w);
         const sun = addDaysISO(mon, 6);
         let sum = 0;
-        getWeekDatesArray(mon).forEach(d => { sum += getCompletedIdsForDate(d).length; });
+        let maxWeek = 0;
+        getWeekDatesArray(mon).forEach(d => {
+          const dayM = getMissionsForDate(d);
+          const doneIds = getCompletedIdsForDate(d);
+          maxWeek += dayM.length;
+          sum += dayM.filter(m => doneIds.includes(m.id)).length;
+        });
         list.push({
           mondayISO: mon,
           label: `${formatShortBR(mon)} a ${formatShortBR(sun)}`,
           stars: sum,
-          maxStars: totalMissions * 7
+          maxStars: maxWeek
         });
       }
       return list;
@@ -5219,9 +5425,10 @@
       document.getElementById('hoje-leva').textContent = log.leva;
       document.getElementById('hoje-busca').textContent = log.busca;
 
-      const totalM = appState.missoes.length;
+      const dayMissions = getMissionsForDate(hojeSelectedDateISO);
+      const totalM = dayMissions.length;
       const doneIds = getCompletedIdsForDate(hojeSelectedDateISO);
-      const doneM = appState.missoes.filter(m => doneIds.includes(m.id)).length;
+      const doneM = dayMissions.filter(m => doneIds.includes(m.id)).length;
       const pct = totalM ? Math.round((doneM / totalM) * 100) : 0;
       const pendentesCasa = (appState.pendencias || []).filter(p => !p.done).length;
       const dayEvents = getEventsForDate(hojeSelectedDateISO);
@@ -5752,7 +5959,6 @@
       const today = getTodayISO();
       const thisMon = getMondayOfWeekISO(today);
       const weekDates = getWeekDatesArray(thisMon);
-      const totalM = appState.missoes.length;
 
       if (!weekDates.includes(adminWeekSelectedDateISO) || adminWeekSelectedDateISO > today) {
         adminWeekSelectedDateISO = today;
@@ -5760,7 +5966,10 @@
 
       document.getElementById('admin-week-range-label').textContent = `Semana atual (${formatShortBR(weekDates[0])} a ${formatShortBR(weekDates[6])}) · Toque em um dia`;
       document.getElementById('admin-week-strip').innerHTML = weekDates.map((iso, idx) => {
-        const doneCount = getCompletedIdsForDate(iso).length;
+        const dayM = getMissionsForDate(iso);
+        const dayDoneIds = getCompletedIdsForDate(iso);
+        const doneCount = dayM.filter(m => dayDoneIds.includes(m.id)).length;
+        const totalForDay = dayM.length;
         const isToday = iso === today;
         const isSelected = iso === adminWeekSelectedDateISO;
         const isFuture = iso > today;
@@ -5769,7 +5978,7 @@
             ${isFuture ? 'disabled' : `onclick="selectAdminWeekDay('${iso}')"`}>
             <small>${DIAS_CURTOS_SEG_DOM[idx]}</small>
             <strong>${iso.split('-')[2]}</strong>
-            <span>${isFuture ? '-' : `${doneCount}/${totalM}`}</span>
+            <span>${isFuture ? '-' : `${doneCount}/${totalForDay}`}</span>
           </button>
         `;
       }).join('');
@@ -5778,23 +5987,24 @@
       const selDayLabel = adminWeekSelectedDateISO === today
         ? `Hoje (${formatShortBR(adminWeekSelectedDateISO)} · ${DIAS_SEMANA_PT[selDayObj.getDay()]})`
         : `${formatShortBR(adminWeekSelectedDateISO)} · ${DIAS_SEMANA_PT[selDayObj.getDay()]}`;
+      const selDayMissions = getMissionsForDate(adminWeekSelectedDateISO);
       const selDoneIds = getCompletedIdsForDate(adminWeekSelectedDateISO);
-      const selDoneCount = (appState.missoes || []).filter(m => selDoneIds.includes(m.id)).length;
+      const selDoneCount = selDayMissions.filter(m => selDoneIds.includes(m.id)).length;
 
       document.getElementById('admin-week-day-detail').innerHTML = `
         <div class="admin-day-detail-box">
           <div class="admin-day-detail-head">
             <strong>📋 Missões de ${escapeHTML(selDayLabel)}</strong>
-            <span class="week-badge-stars">⭐ ${selDoneCount} / ${totalM} feitas</span>
+            <span class="week-badge-stars">⭐ ${selDoneCount} / ${selDayMissions.length} feitas</span>
           </div>
-          ${(appState.missoes || []).length
-            ? (appState.missoes || []).map(m => {
+          ${selDayMissions.length
+            ? selDayMissions.map(m => {
                 const isDone = selDoneIds.includes(m.id);
                 return `
                   <div class="admin-day-mission-row">
                     <span onclick="toggleMissionOnSpecificAdminDate('${adminWeekSelectedDateISO}', ${m.id})" style="cursor:pointer; flex:1;">
                       ${isDone ? '✅' : '⬜'} <strong>${escapeHTML(m.emoji)} ${escapeHTML(m.titulo)}</strong>
-                      <small style="color:var(--text-muted); font-weight:700;">(${escapeHTML(m.turno)})</small>
+                      <small style="color:var(--text-muted); font-weight:700;">${escapeHTML(formatMissionAdminBadge(m))}</small>
                     </span>
                     <span class="item-actions-inline">
                       ${(m.descricao || '').trim() ? `<button type="button" class="btn-mission-detail" onclick="openModalDetalheMissao(${m.id})">ℹ️</button>` : ''}
@@ -5805,7 +6015,7 @@
                   </div>
                 `;
               }).join('')
-            : '<p class="hint" style="margin:0;">Nenhuma missão cadastrada.</p>'}
+            : '<p class="hint" style="margin:0;">Nenhuma missão programada para este dia.</p>'}
         </div>
       `;
 
@@ -5882,22 +6092,28 @@
           }).join('')
         : '<p class="hint" style="margin:0;">A Duda ainda não enviou nenhum pedido de desejo.</p>';
 
-      document.getElementById('admin-missoes-list').innerHTML = appState.missoes.map(m => {
-        const desc = (m.descricao || '').trim();
-        return `
-          <div class="check-item">
-            <div style="flex:1; min-width:0;">
-              <div><strong>[${escapeHTML(m.turno)}]</strong> ${escapeHTML(m.emoji)} ${escapeHTML(m.titulo)}</div>
-              ${desc ? `<span class="mission-desc-preview">${escapeHTML(desc)}</span>` : ''}
-            </div>
-            <span class="item-actions-inline">
-              <span class="badge-user">+1 ⭐</span>
-              <span class="act-icon" title="Editar missão e detalhamento" onclick="openModalMissao(${m.id})">✏️</span>
-              <span class="act-icon" title="Remover" onclick="deleteMissao(${m.id})">🗑️</span>
-            </span>
-          </div>
-        `;
-      }).join('');
+      document.getElementById('admin-missoes-list').innerHTML = appState.missoes.length
+        ? appState.missoes.map(m => {
+            const desc = (m.descricao || '').trim();
+            const isOneOff = (m.frequenciaTipo === 'extraordinaria' || m.frequenciaTipo === 'data_especifica');
+            return `
+              <div class="check-item">
+                <div style="flex:1; min-width:0;">
+                  <div>
+                    <span class="mission-freq-badge ${isOneOff ? 'oneoff' : ''}">${escapeHTML(formatMissionAdminBadge(m))}</span>
+                    ${escapeHTML(m.emoji)} <strong>${escapeHTML(m.titulo)}</strong>
+                  </div>
+                  ${desc ? `<span class="mission-desc-preview">${escapeHTML(desc)}</span>` : ''}
+                </div>
+                <span class="item-actions-inline">
+                  <span class="badge-user">+1 ⭐</span>
+                  <span class="act-icon" title="Editar missão e frequência" onclick="openModalMissao(${m.id})">✏️</span>
+                  <span class="act-icon" title="Remover" onclick="deleteMissao(${m.id})">🗑️</span>
+                </span>
+              </div>
+            `;
+          }).join('')
+        : '<p class="hint" style="margin:0;">Nenhuma missão cadastrada. Toque em "+ Missão" para criar.</p>';
     }
 
     function renderDuda() {
@@ -5905,9 +6121,10 @@
       if (dudaSelectedDateISO > today) dudaSelectedDateISO = today;
 
       const isSelectedToday = dudaSelectedDateISO === today;
+      const dayMissions = getMissionsForDate(dudaSelectedDateISO);
       const doneIds = getCompletedIdsForDate(dudaSelectedDateISO);
-      const total = appState.missoes.length;
-      const done = appState.missoes.filter(m => doneIds.includes(m.id)).length;
+      const total = dayMissions.length;
+      const done = dayMissions.filter(m => doneIds.includes(m.id)).length;
       const pct = total ? Math.round((done / total) * 100) : 0;
       const saldo = appState.estrelasTotais || 0;
 
@@ -5954,11 +6171,17 @@
       const thisMon = getMondayOfWeekISO(today);
       const weekDates = getWeekDatesArray(thisMon);
       let weekTotalStars = 0;
-      weekDates.forEach(d => { weekTotalStars += getCompletedIdsForDate(d).length; });
+      weekDates.forEach(d => {
+        const mForDay = getMissionsForDate(d);
+        const doneForDay = getCompletedIdsForDate(d);
+        weekTotalStars += mForDay.filter(m => doneForDay.includes(m.id)).length;
+      });
 
       document.getElementById('duda-week-title').textContent = `📅 Minha Semana (${weekTotalStars} ⭐)`;
       document.getElementById('duda-week-strip').innerHTML = weekDates.map((iso, idx) => {
-        const dCount = getCompletedIdsForDate(iso).length;
+        const mForDay = getMissionsForDate(iso);
+        const doneForDay = getCompletedIdsForDate(iso);
+        const dCount = mForDay.filter(m => doneForDay.includes(m.id)).length;
         const isT = iso === today;
         const isSel = iso === dudaSelectedDateISO;
         const isFut = iso > today;
@@ -6008,8 +6231,18 @@
 
       const turnos = ["Manhã", "Tarde", "Noite"];
       const container = document.getElementById('duda-missoes-container');
+      if (!dayMissions.length) {
+        container.innerHTML = `
+          <div class="duda-week-card" style="text-align:center; padding:22px 16px; margin-top:12px;">
+            <div style="font-size:32px; margin-bottom:6px;">🎈</div>
+            <strong style="font-size:16px; color:var(--text-main);">Nenhuma missão para este dia!</strong>
+            <p class="hint" style="margin:6px 0 0;">Aproveite o dia livre, Duda!</p>
+          </div>
+        `;
+        return;
+      }
       container.innerHTML = turnos.map(turno => {
-        const list = appState.missoes.filter(m => m.turno === turno);
+        const list = dayMissions.filter(m => m.turno === turno);
         if (!list.length) return '';
         const icon = turno === "Manhã" ? "☀️" : (turno === "Tarde" ? "🌤️" : "🌙");
         return `
