@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.54 - 02/12/2026 15:37
+  - Versão atual: V3.55 - 02/12/2026 15:49
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -940,7 +940,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.54 - 02/12/2026 15:37</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.55 - 02/12/2026 15:49</div>
     </div>
   </div>
 
@@ -1177,7 +1177,10 @@
             <button type="button" class="btn-secondary" onclick="resetEstrelas()">Zerar</button>
           </div>
           <hr class="divider" />
-          <p class="sub-title">Extrato Transparente (Penalidades, Bônus & Resgates)</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <p class="sub-title" style="margin:0;">Extrato Transparente (Penalidades, Bônus & Resgates)</p>
+            <button type="button" class="btn-mini export" onclick="openModalDudaExtrato()">📜 Extrato Geral</button>
+          </div>
           <div id="admin-star-history-list" class="star-log-list"></div>
         </div>
 
@@ -1384,7 +1387,7 @@
       appId: "1:809425013156:web:71b324195a355ac29ad931"
     };
 
-    const APP_VERSION_LABEL = "V3.54 - 02/12/2026 15:37";
+    const APP_VERSION_LABEL = "V3.55 - 02/12/2026 15:49";
 
     const FINANCAS_BRIDGE_CONFIG = {
       dbUrl: "https://financas-paulo-isabela-default-rtdb.firebaseio.com",
@@ -5056,27 +5059,60 @@
     }
 
     function openModalDudaExtrato() {
-      const logs = (appState.historicoEstrelas || []).slice(0, 12);
-      const html = logs.length
-        ? logs.map(h => {
+      const logs = (appState.historicoEstrelas || []);
+      const histMissoes = appState.missoesHistorico || {};
+      const missionDailyEntries = Object.keys(histMissoes)
+        .filter(iso => Array.isArray(histMissoes[iso]) && histMissoes[iso].length > 0)
+        .sort((a, b) => b.localeCompare(a))
+        .slice(0, 10)
+        .map(iso => {
+          const count = histMissoes[iso].length;
+          return {
+            date: iso,
+            tipo: 'mission_day',
+            delta: count,
+            motivo: `${count} ${count === 1 ? 'missão concluída' : 'missões concluídas'} neste dia`,
+            autor: 'Rotina Diária'
+          };
+        });
+
+      const combined = [...logs.slice(0, 20), ...missionDailyEntries]
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+        .slice(0, 25);
+
+      const html = combined.length
+        ? combined.map(h => {
             const isPen = h.tipo === 'penalty' || h.delta < 0;
+            const isRedeem = h.tipo === 'redeem';
+            const isMission = h.tipo === 'mission_day';
             const sign = h.delta > 0 ? `+${h.delta}` : `${h.delta}`;
+            const titleLabel = isPen
+              ? '⚠️ Penalidade / Ajuste'
+              : (isRedeem
+                  ? '🎁 Desejo Realizado'
+                  : (isMission ? '✅ Missões do Dia' : '🌟 Bônus dos Pais'));
             return `
               <div class="star-log-row ${isPen ? 'penalty' : ''}" style="margin-bottom:8px;">
                 <div>
-                  <strong>${isPen ? '⚠️ Ajuste / Penalidade' : (h.tipo === 'redeem' ? '🎁 Desejo Realizado' : '🌟 Estrelas Extras')}</strong>
+                  <strong>${titleLabel}</strong>
                   <p style="font-size:13px; margin-top:2px;">${escapeHTML(h.motivo)}</p>
-                  <small style="font-size:11px; color:var(--text-muted);">${formatShortBR(h.date)} · por ${escapeHTML(h.autor || 'Pais')}</small>
+                  <small style="font-size:11px; color:var(--text-muted);">${formatShortBR(h.date)} · ${escapeHTML(h.autor || 'Pais')}</small>
                 </div>
                 <span class="star-log-delta">${sign} ⭐</span>
               </div>
             `;
           }).join('')
-        : '<p class="hint">Ainda não há registros extras ou penalidades no seu extrato.</p>';
+        : '<p class="hint">Ainda não há movimentações no seu extrato de estrelas.</p>';
 
-      openSheet('Meu Extrato de Estrelas 🏆', `
-        <p class="hint">Saldo atual: <strong>⭐ ${appState.estrelasTotais || 0} estrelas</strong></p>
-        ${html}
+      openSheet('Meu Extrato Completo de Estrelas 🏆', `
+        <div class="bridge-summary-card" style="margin-bottom:12px;">
+          <div>
+            <strong>Saldo Disponível: ⭐ ${appState.estrelasTotais || 0} estrelas</strong>
+            <small>Veja aqui tudo que você ganhou, os bônus, desejos e ajustes</small>
+          </div>
+          <span style="font-size:20px;">📊</span>
+        </div>
+        <div style="max-height:52vh; overflow-y:auto;">${html}</div>
       `, null, 'Fechar');
     }
 
@@ -6235,7 +6271,7 @@
           <div class="duda-transparency-card">
             <div class="duda-transparency-head">
               <h3>💬 Recado Importante sobre Estrelas</h3>
-              <span class="duda-transparency-sub">Transparência</span>
+              <button type="button" class="btn-past-weeks" style="background:#fff; color:var(--accent-dark); border:1px solid var(--accent-border);" onclick="openModalDudaExtrato()">Ver Tudo</button>
             </div>
             ${recentPenalties.map(p => `
               <div class="duda-penalty-item">
