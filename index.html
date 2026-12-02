@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.56 - 02/12/2026 16:08
+  - Versão atual: V3.57 - 02/12/2026 16:24
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -940,7 +940,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.56 - 02/12/2026 16:08</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.57 - 02/12/2026 16:24</div>
     </div>
   </div>
 
@@ -1277,6 +1277,19 @@
         <div id="apoio-agenda-list" class="agenda-list"></div>
       </div>
 
+      <!-- MISSÕES DA DUDA NO DIA SELECIONADO (REDE DE APOIO) -->
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2 id="apoio-missoes-title">🌟 Missões da Duda · Hoje</h2>
+            <span class="week-badge-stars" id="apoio-missoes-counter">0 de 0 feitas</span>
+          </div>
+          <button type="button" class="btn-mini" onclick="openModalMissaoExtraApoio()">+ Extra</button>
+        </div>
+        <p class="hint" style="margin-bottom:8px;">Toque na missão para marcar como concluída (+1 ⭐). Tarefas extras lançadas por aqui podem ser editadas ou excluídas.</p>
+        <div id="apoio-missoes-list"></div>
+      </div>
+
       <!-- MURAL RÁPIDO DO DIA NA REDE DE APOIO -->
       <div class="card card-note">
         <div class="card-header">
@@ -1390,7 +1403,7 @@
       appId: "1:809425013156:web:71b324195a355ac29ad931"
     };
 
-    const APP_VERSION_LABEL = "V3.56 - 02/12/2026 16:08";
+    const APP_VERSION_LABEL = "V3.57 - 02/12/2026 16:24";
 
     const FINANCAS_BRIDGE_CONFIG = {
       dbUrl: "https://financas-paulo-isabela-default-rtdb.firebaseio.com",
@@ -4827,16 +4840,17 @@
     function formatMissionAdminBadge(m) {
       const tipo = m.frequenciaTipo || 'diaria';
       const turno = m.turno || 'Manhã';
+      const autorTag = m.criadoPorApoio ? ` · por ${m.criadoPorApoio}` : '';
       if (tipo === 'diaria') return `[${turno}]`;
       if (tipo === 'semanal') return `[${turno} · ${getMissionFreqShortLabel(m)}]`;
       if (tipo === 'mensal') return `[${turno} · ${getMissionFreqShortLabel(m)}]`;
       if (tipo === 'extraordinaria') {
         return m.dataUnica === getTodayISO()
-          ? `[⚡ Só hoje · ${turno}]`
-          : `[⚡ ${formatShortBR(m.dataUnica)} · ${turno}]`;
+          ? `[⚡ Só hoje · ${turno}${autorTag}]`
+          : `[⚡ ${formatShortBR(m.dataUnica)} · ${turno}${autorTag}]`;
       }
       if (tipo === 'data_especifica') {
-        return `[📅 ${formatShortBR(m.dataUnica)} · ${turno}]`;
+        return `[📅 ${formatShortBR(m.dataUnica)} · ${turno}${autorTag}]`;
       }
       return `[${turno}]`;
     }
@@ -5477,6 +5491,135 @@
       }, 'Remover', true);
     }
 
+    function toggleMissaoApoio(isoStr, missaoId) {
+      const today = getTodayISO();
+      const targetIso = isoStr || apoioSelectedDateISO || today;
+      if (targetIso > today) {
+        showToast('Missões de dias futuros ainda não podem ser marcadas.', true);
+        return;
+      }
+      const m = (appState.missoes || []).find(item => item.id === missaoId);
+      if (!m || !isMissionActiveOnDate(m, targetIso)) return;
+
+      const list = [...getCompletedIdsForDate(targetIso)];
+      const idx = list.indexOf(missaoId);
+      if (idx === -1) {
+        list.push(missaoId);
+        if (targetIso === today) m.done = true;
+        appState.estrelasTotais = (appState.estrelasTotais || 0) + 1;
+        showToast(`✅ Missão concluída! +1 ⭐ para a Duda!`);
+      } else {
+        list.splice(idx, 1);
+        if (targetIso === today) m.done = false;
+        appState.estrelasTotais = Math.max(0, (appState.estrelasTotais || 0) - 1);
+        showToast('Missão desmarcada.');
+      }
+      appState.missoesHistorico[targetIso] = list;
+      saveState(['missoes', 'missoesHistorico', 'estrelasTotais']);
+    }
+
+    function openModalMissaoExtraApoio(editId = null) {
+      const item = editId ? (appState.missoes || []).find(m => m.id === editId) : null;
+      if (editId && (!item || !item.criadoPorApoio)) {
+        showToast('Somente missões extras lançadas pela Rede de Apoio podem ser editadas aqui.', true);
+        return;
+      }
+      const targetDate = (item && item.dataUnica) ? item.dataUnica : (apoioSelectedDateISO || getTodayISO());
+      const defaultTurno = item ? item.turno : 'Tarde';
+      const defaultEmoji = item ? item.emoji : '⚡';
+      const savedCaregiver = localStorage.getItem('familia_alves_caregiver_name') || '';
+      const defaultAutor = item ? (item.criadoPorApoio || savedCaregiver) : savedCaregiver;
+
+      openSheet(item ? 'Editar Missão Extra ✏️' : `Nova Missão Extra · ${formatShortBR(targetDate)}`, `
+        <p class="hint" style="margin-top:0;">Esta tarefa extra vale <strong>+1 ⭐</strong> e aparece apenas no dia <strong>${formatShortBR(targetDate)}</strong> (sem repetição).</p>
+        <label>Turno</label>
+        <div class="chip-group">
+          <button type="button" class="chip-opt ${defaultTurno === 'Manhã' ? 'selected' : ''}" data-val="Manhã" onclick="selectChip(this, 'inp-apoio-mis-turno')">☀️ Manhã</button>
+          <button type="button" class="chip-opt ${defaultTurno === 'Tarde' ? 'selected' : ''}" data-val="Tarde" onclick="selectChip(this, 'inp-apoio-mis-turno')">🌤️ Tarde</button>
+          <button type="button" class="chip-opt ${defaultTurno === 'Noite' ? 'selected' : ''}" data-val="Noite" onclick="selectChip(this, 'inp-apoio-mis-turno')">🌙 Noite</button>
+        </div>
+        <input type="hidden" id="inp-apoio-mis-turno" value="${escapeHTML(defaultTurno)}" />
+
+        <label>Ícone</label>
+        <div class="chip-group">
+          ${['⚡', '⭐', '🧸', '📚', '🎒', '🚿', '🥗', '🧹', '👕', '🪥'].map(em => `
+            <button type="button" class="chip-opt ${defaultEmoji === em ? 'selected' : ''}" data-val="${em}" onclick="selectChip(this, 'inp-apoio-mis-emoji')">${em}</button>
+          `).join('')}
+        </div>
+        <input type="hidden" id="inp-apoio-mis-emoji" value="${escapeHTML(defaultEmoji)}" />
+
+        <label>O que a Duda precisa fazer?</label>
+        <input type="text" id="inp-apoio-mis-titulo" value="${escapeHTML(item ? item.titulo : '')}" placeholder="Ex: Guardar o material de pintura" />
+
+        <label>Detalhamento / Como fazer (opcional)</label>
+        <textarea id="inp-apoio-mis-desc" rows="2" placeholder="Ex: Lavar os pincéis e guardar na caixa azul.">${escapeHTML(item ? (item.descricao || '') : '')}</textarea>
+
+        <label>Quem está lançando?</label>
+        <div class="chip-group" style="margin-bottom:8px;">
+          ${['Vovó', 'Vovô', 'Babá', 'Tia'].map(role => `
+            <button type="button" class="chip-opt ${defaultAutor === role ? 'selected' : ''}" onclick="selectApoioMissionAuthorPreset(this, '${role}')">👵 ${role}</button>
+          `).join('')}
+        </div>
+        <input type="text" id="inp-apoio-mis-autor" value="${escapeHTML(defaultAutor)}" placeholder="Digite seu nome ou parentesco (ex: Vovó Maria, Babá Ana)..." />
+      `, () => {
+        const turno = document.getElementById('inp-apoio-mis-turno').value || 'Tarde';
+        const emoji = document.getElementById('inp-apoio-mis-emoji').value || '⚡';
+        const titulo = document.getElementById('inp-apoio-mis-titulo').value.trim();
+        const descricao = document.getElementById('inp-apoio-mis-desc').value.trim();
+        const autor = document.getElementById('inp-apoio-mis-autor').value.trim();
+
+        if (!titulo) { showSheetError('Escreva o nome da missão extra.'); return false; }
+        if (!autor) { showSheetError('Informe quem está lançando a missão.'); return false; }
+
+        localStorage.setItem('familia_alves_caregiver_name', autor);
+
+        if (item) {
+          item.turno = turno;
+          item.emoji = emoji;
+          item.titulo = titulo;
+          item.descricao = descricao;
+          item.criadoPorApoio = autor;
+        } else {
+          appState.missoes.push({
+            id: Date.now(),
+            turno,
+            titulo,
+            emoji,
+            descricao,
+            frequenciaTipo: 'extraordinaria',
+            diasSemana: [],
+            diaMes: null,
+            dataUnica: targetDate,
+            criadoPorApoio: autor,
+            done: false
+          });
+        }
+        saveState(['missoes']);
+        showToast(item ? 'Missão extra atualizada!' : 'Missão extra adicionada (+1 ⭐)!');
+      });
+    }
+
+    function selectApoioMissionAuthorPreset(el, name) {
+      const group = el.parentElement;
+      group.querySelectorAll('.chip-opt').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      const inp = document.getElementById('inp-apoio-mis-autor');
+      if (inp) inp.value = name;
+    }
+
+    function deleteMissaoExtraApoio(id) {
+      const item = (appState.missoes || []).find(m => m.id === id);
+      if (!item || !item.criadoPorApoio) {
+        showToast('A rotina fixa cadastrada pelos pais não pode ser excluída aqui.', true);
+        return;
+      }
+      openConfirmSheet('Excluir Missão Extra', `Remover a missão extra "${item.titulo}"?`, () => {
+        appState.missoes = (appState.missoes || []).filter(m => m.id !== id);
+        saveState(['missoes']);
+        showToast('Missão extra excluída.');
+      }, 'Excluir', true);
+    }
+
     function getPastWeeksSummary(numWeeks = 6) {
       const today = getTodayISO();
       const thisMon = getMondayOfWeekISO(today);
@@ -6046,6 +6189,54 @@
             `;
           }).join('')
         : '<p class="hint" style="margin:0;">Sem compromissos da Duda nesta data.</p>';
+
+      const apoioMissoesTitle = document.getElementById('apoio-missoes-title');
+      if (apoioMissoesTitle) {
+        apoioMissoesTitle.textContent = isToday ? '🌟 Missões da Duda · Hoje' : `🌟 Missões da Duda · ${formatShortBR(iso)}`;
+      }
+      const apoioDayMissions = getMissionsForDate(iso);
+      const apoioDoneIds = getCompletedIdsForDate(iso);
+      const apoioDoneCount = apoioDayMissions.filter(m => apoioDoneIds.includes(m.id)).length;
+      const apoioCounterEl = document.getElementById('apoio-missoes-counter');
+      if (apoioCounterEl) {
+        apoioCounterEl.textContent = `${apoioDoneCount} de ${apoioDayMissions.length} feitas`;
+      }
+      const apoioMissoesList = document.getElementById('apoio-missoes-list');
+      if (apoioMissoesList) {
+        const isFutureDay = iso > today;
+        const turnoOrder = { 'Manhã': 1, 'Tarde': 2, 'Noite': 3 };
+        const sortedMissions = [...apoioDayMissions].sort((a, b) => (turnoOrder[a.turno] || 9) - (turnoOrder[b.turno] || 9));
+        apoioMissoesList.innerHTML = sortedMissions.length
+          ? sortedMissions.map(m => {
+              const isDone = apoioDoneIds.includes(m.id);
+              const isApoioExtra = Boolean(m.criadoPorApoio);
+              const desc = (m.descricao || '').trim();
+              const turnoIcon = m.turno === 'Manhã' ? '☀️' : (m.turno === 'Tarde' ? '🌤️' : '🌙');
+              const badgeLabel = isApoioExtra
+                ? `⚡ Extra · por ${m.criadoPorApoio}`
+                : `${turnoIcon} ${m.turno || 'Manhã'}`;
+              return `
+                <div class="check-item ${isDone ? 'done' : ''}">
+                  <div onclick="${isFutureDay ? "showToast('Missões de dias futuros ainda não podem ser marcadas.', true)" : `toggleMissaoApoio('${iso}', ${m.id})`}" style="flex:1; min-width:0; cursor:${isFutureDay ? 'default' : 'pointer'};">
+                    <div>
+                      <span class="mission-freq-badge ${isApoioExtra ? 'oneoff' : ''}">${escapeHTML(badgeLabel)}</span>
+                      <span class="item-text-main">${isDone ? '✅' : '⬜'} ${escapeHTML(m.emoji)} <strong>${escapeHTML(m.titulo)}</strong></span>
+                    </div>
+                    ${desc ? `<span class="mission-desc-preview">${escapeHTML(desc)}</span>` : ''}
+                  </div>
+                  <span class="item-actions-inline">
+                    ${desc ? `<button type="button" class="btn-mission-detail" onclick="openModalDetalheMissao(${m.id})" title="Ver detalhamento">ℹ️</button>` : ''}
+                    <span class="badge-user">+1 ⭐</span>
+                    ${isApoioExtra ? `
+                      <span class="act-icon" title="Editar missão extra" onclick="openModalMissaoExtraApoio(${m.id})">✏️</span>
+                      <span class="act-icon" title="Excluir missão extra" onclick="deleteMissaoExtraApoio(${m.id})">🗑️</span>
+                    ` : ''}
+                  </span>
+                </div>
+              `;
+            }).join('')
+          : '<p class="hint" style="margin:0;">Nenhuma missão programada para este dia. Toque em "+ Extra" se precisar adicionar uma tarefa.</p>';
+      }
 
       const s = appState.saude;
       const remedios = s.remedios || [];
