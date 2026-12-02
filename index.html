@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.55 - 02/12/2026 15:49
+  - Versão atual: V3.56 - 02/12/2026 16:08
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -940,7 +940,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.55 - 02/12/2026 15:49</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.56 - 02/12/2026 16:08</div>
     </div>
   </div>
 
@@ -1174,7 +1174,10 @@
               <strong style="font-size:18px; color:var(--primary);" id="admin-estrelas-count">⭐ 0 estrelas</strong>
               <p class="hint" style="margin:4px 0 0;">Toda penalidade ou bônus exige um motivo claro, exibido na tela da Duda para que ela entenda cada ajuste.</p>
             </div>
-            <button type="button" class="btn-secondary" onclick="resetEstrelas()">Zerar</button>
+            <div style="display:flex; flex-direction:column; gap:6px; flex-shrink:0;">
+              <button type="button" class="btn-secondary" onclick="reconcileSaldoEstrelas(false)" title="Recalcular saldo somando missões + extrato">🔄 Recalcular</button>
+              <button type="button" class="btn-secondary" onclick="resetEstrelas()">Zerar</button>
+            </div>
           </div>
           <hr class="divider" />
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1387,7 +1390,7 @@
       appId: "1:809425013156:web:71b324195a355ac29ad931"
     };
 
-    const APP_VERSION_LABEL = "V3.55 - 02/12/2026 15:49";
+    const APP_VERSION_LABEL = "V3.56 - 02/12/2026 16:08";
 
     const FINANCAS_BRIDGE_CONFIG = {
       dbUrl: "https://financas-paulo-isabela-default-rtdb.firebaseio.com",
@@ -1814,7 +1817,8 @@
                 agenda: [],
                 mercado: [],
                 despesas: [],
-                desejos: []
+                desejos: [],
+                historicoEstrelas: []
               }
             : defaultState;
           const merged = { ...emptyAwareBase, ...remoteData, initialized: true };
@@ -5116,16 +5120,42 @@
       `, null, 'Fechar');
     }
 
+    function computeRealStarBalance() {
+      let missionStars = 0;
+      const hist = appState.missoesHistorico || {};
+      Object.values(hist).forEach(arr => {
+        if (Array.isArray(arr)) missionStars += arr.length;
+      });
+      let logsDelta = 0;
+      (appState.historicoEstrelas || []).forEach(h => {
+        logsDelta += Number(h.delta) || 0;
+      });
+      return Math.max(0, missionStars + logsDelta);
+    }
+
+    function reconcileSaldoEstrelas(silent = false) {
+      const realSaldo = computeRealStarBalance();
+      const currentSaldo = Number(appState.estrelasTotais) || 0;
+      if (realSaldo !== currentSaldo) {
+        appState.estrelasTotais = realSaldo;
+        saveState(['estrelasTotais']);
+        if (!silent) showToast(`Saldo corrigido para ⭐ ${realSaldo} estrelas!`);
+      } else if (!silent) {
+        showToast(`Saldo já está conferido (⭐ ${realSaldo} estrelas).`);
+      }
+      return realSaldo;
+    }
+
     function openModalEditarStarLog(logId) {
-      const log = (appState.historicoEstrelas || []).find(h => h.id === logId);
+      const log = (appState.historicoEstrelas || []).find(h => String(h.id) === String(logId));
       if (!log) return;
 
       const isRedeem = log.tipo === 'redeem';
-      const initialType = isRedeem ? 'redeem' : ((log.tipo === 'penalty' || log.delta < 0) ? 'penalty' : 'bonus');
+      const initialType = isRedeem ? 'redeem' : ((log.tipo === 'penalty' || Number(log.delta) < 0) ? 'penalty' : 'bonus');
       const initialQtd = Math.max(1, Math.abs(Number(log.delta) || 1));
 
       openSheet('Editar Lançamento de Estrelas ✏️', `
-        <p class="hint">O saldo atual da Duda (<strong>⭐ ${appState.estrelasTotais || 0}</strong>) será recalculado automaticamente com a diferença.</p>
+        <p class="hint">O saldo atual da Duda (<strong>⭐ ${appState.estrelasTotais || 0}</strong>) será recalculado automaticamente após salvar.</p>
         ${!isRedeem ? `
           <label>Tipo de Lançamento</label>
           <div class="chip-group">
@@ -5154,11 +5184,7 @@
           return false;
         }
 
-        const oldDelta = Number(log.delta) || 0;
         const newDelta = novoTipo === 'bonus' ? novaQtd : -novaQtd;
-        const diff = newDelta - oldDelta;
-
-        appState.estrelasTotais = Math.max(0, (appState.estrelasTotais || 0) + diff);
         log.tipo = novoTipo;
         log.delta = newDelta;
         log.motivo = novoMotivo;
@@ -5166,13 +5192,14 @@
           log.vistaPelaDuda = false;
         }
 
+        appState.estrelasTotais = computeRealStarBalance();
         saveState(['estrelasTotais', 'historicoEstrelas']);
-        showToast('Lançamento atualizado e saldo recalculado!');
+        showToast(`Lançamento atualizado! Saldo: ⭐ ${appState.estrelasTotais}`);
       });
     }
 
     function deleteStarLog(logId) {
-      const log = (appState.historicoEstrelas || []).find(h => h.id === logId);
+      const log = (appState.historicoEstrelas || []).find(h => String(h.id) === String(logId));
       if (!log) return;
 
       const oldDelta = Number(log.delta) || 0;
@@ -5185,10 +5212,10 @@
         'Excluir Lançamento',
         `Remover "${log.motivo}" do extrato? ${effectDesc}`,
         () => {
-          appState.estrelasTotais = Math.max(0, (appState.estrelasTotais || 0) - oldDelta);
-          appState.historicoEstrelas = (appState.historicoEstrelas || []).filter(h => h.id !== logId);
+          appState.historicoEstrelas = (appState.historicoEstrelas || []).filter(h => String(h.id) !== String(logId));
+          appState.estrelasTotais = computeRealStarBalance();
           saveState(['estrelasTotais', 'historicoEstrelas']);
-          showToast('Lançamento excluído e saldo recalculado!');
+          showToast(`Lançamento excluído! Saldo: ⭐ ${appState.estrelasTotais}`);
         },
         'Excluir',
         true
@@ -6151,7 +6178,7 @@
 
       const starLogs = appState.historicoEstrelas || [];
       document.getElementById('admin-star-history-list').innerHTML = starLogs.length
-        ? starLogs.slice(0, 10).map(h => {
+        ? starLogs.slice(0, 30).map(h => {
             const isPen = h.tipo === 'penalty' || h.delta < 0;
             const sign = h.delta > 0 ? `+${h.delta}` : `${h.delta}`;
             return `
