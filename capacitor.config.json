@@ -1,0 +1,9 @@
+{
+  "appId": "com.familia.alves.rotina",
+  "appName": "Família Alves",
+  "webDir": "www",
+  "server": {
+    "url": "https://paulohsalves1.github.io/rotina-familia-alves/",
+    "cleartext": false
+  }
+}
