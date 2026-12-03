@@ -22,23 +22,24 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar pasta web, ícones e instalar Capacitor
+      - name: Preparar pasta web e instalar Capacitor
         run: |
-          mkdir -p www assets
+          mkdir -p www
           cp index.html manifest.json sw.js www/ 2>/dev/null || true
           cp icon-*.png www/ 2>/dev/null || true
-          if [ -f "icon-512.png" ]; then
-            cp icon-512.png assets/icon-only.png
-            cp icon-512.png assets/icon-foreground.png
-          fi
           npm install --legacy-peer-deps
 
       - name: Gerar projeto Android e aplicar ícone oficial
         run: |
           npx cap add android
-          if [ -f "assets/icon-only.png" ]; then
-            ./node_modules/.bin/capacitor-assets generate --android --iconBackgroundColor '#2A7B76'
-          fi
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for dir in android/app/src/main/res/mipmap-*; do
+            if [ -d "$dir" ] && [ -f "icon-512.png" ]; then
+              cp icon-512.png "$dir/ic_launcher.png"
+              cp icon-512.png "$dir/ic_launcher_round.png"
+              cp icon-512.png "$dir/ic_launcher_foreground.png"
+            fi
+          done
           npx cap sync android
 
       - name: Injetar google-services.json e permissão de notificações
