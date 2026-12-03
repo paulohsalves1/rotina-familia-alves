@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.61 - 03/12/2026 09:41
+  - Versão atual: V3.62 - 03/12/2026 09:46
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -802,25 +802,83 @@
     .nav-item.active small { font-weight: 800; }
 
 
-    /* SUB-NAVEGAÇÃO ABA FAMÍLIA */
+    /* SUB-NAVEGAÇÃO ABA FAMÍLIA (GRADE 2x3 DE 6 CARDS) */
     .familia-subnav {
-      margin-top: -4px;
-      padding-bottom: 6px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 14px;
     }
-    .pill.sub-pill {
-      background: var(--bg-adult);
-      border-color: var(--border);
+    .familia-subnav-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--card-bg);
       color: var(--text-main);
-      font-size: 12.5px;
-      padding: 7px 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .pill.sub-pill.active {
+    .familia-subnav-card:active {
+      transform: scale(0.97);
+    }
+    .familia-subnav-card .sub-card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: var(--bg-adult);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .familia-subnav-card .sub-card-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .familia-subnav-card .sub-card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .familia-subnav-card .sub-card-meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .familia-subnav-card.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(74, 124, 89, 0.14);
+    }
+    .familia-subnav-card.active .sub-card-icon {
       background: var(--primary);
       border-color: var(--primary);
-      color: #fff;
-      box-shadow: 0 3px 10px rgba(74, 124, 89, 0.22);
+    }
+    .familia-subnav-card.active .sub-card-title {
+      color: var(--primary-dark);
+    }
+    .familia-subnav-card.active .sub-card-meta {
+      color: var(--primary-dark);
+      opacity: 0.9;
     }
 
     /* PLACAR MISSÕES DO CASAL */
@@ -1207,7 +1265,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.61 - 03/12/2026 09:41</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.62 - 03/12/2026 09:46</div>
     </div>
   </div>
 
@@ -1313,7 +1371,7 @@
       <!-- ABA 2: FAMÍLIA -->
       <section id="tab-familia" class="tab-view">
         <div id="familia-filter-pills" class="filter-pills"></div>
-        <div id="familia-subnav-pills" class="filter-pills familia-subnav"></div>
+        <div id="familia-subnav-pills" class="familia-subnav"></div>
 
         <!-- SUB-ABA 1: AGENDA -->
         <div id="familia-sub-agenda" class="familia-subview">
@@ -1761,7 +1819,7 @@
       appId: "1:809425013156:web:71b324195a355ac29ad931"
     };
 
-    const APP_VERSION_LABEL = "V3.61 - 03/12/2026 09:41";
+    const APP_VERSION_LABEL = "V3.62 - 03/12/2026 09:46";
 
     const FINANCAS_BRIDGE_CONFIG = {
       dbUrl: "https://financas-paulo-isabela-default-rtdb.firebaseio.com",
@@ -6099,30 +6157,60 @@
 
 
     // ============================================================================
-    // 15B. SUB-NAVEGAÇÃO ABA FAMÍLIA (6 ATALHOS RÁPIDOS)
+    // 15B. SUB-NAVEGAÇÃO ABA FAMÍLIA (GRADE 2x3 DE 6 CARDS)
     // ============================================================================
     const FAMILIA_SUBTABS = [
-      { id: 'agenda', label: '📅 Agenda' },
-      { id: 'missoes', label: '🏆 Missões do Casal' },
-      { id: 'cardapio', label: '🍽️ Cardápio & Despensa' },
-      { id: 'compras', label: '🛒 Compras' },
-      { id: 'despesas', label: '💸 Despesas & Documentos' },
-      { id: 'veiculos', label: '⛽ Veículos' }
+      { id: 'agenda', icon: '📅', title: 'Agenda' },
+      { id: 'missoes', icon: '🏆', title: 'Missões Casal' },
+      { id: 'cardapio', icon: '🍽️', title: 'Cardápio' },
+      { id: 'compras', icon: '🛒', title: 'Compras' },
+      { id: 'despesas', icon: '💸', title: 'Despesas & Docs' },
+      { id: 'veiculos', icon: '⛽', title: 'Veículos' }
     ];
 
     function renderFamiliaSubnav() {
       const container = document.getElementById('familia-subnav-pills');
       if (!container) return;
 
+      const today = getTodayISO();
+      const eventosHoje = getEventsForDate(today).length;
       const comprasPendentes = (appState.mercado || []).filter(m => !m.done).length;
       const itensEmFalta = (appState.mercadoCatalogo || []).filter(c => c.estoqueStatus === 'acabando' || c.estoqueStatus === 'acabou').length;
+      const despesasPendentes = (appState.despesas || []).filter(d => d.status !== 'aprovada').length;
+      const totalDocs = (appState.documentos || []).length;
+
+      const weekLogs = getCasalFilteredHistory('semana');
+      let pauloPts = 0;
+      let isabelaPts = 0;
+      weekLogs.forEach(h => {
+        const pts = Number(h.pontos) || 0;
+        if (h.quem === 'Paulo') pauloPts += pts;
+        else if (h.quem === 'Isabela') isabelaPts += pts;
+      });
+
+      const fuelStats = computeFuelAnalytics('Todos');
+
+      const metaMap = {
+        agenda: eventosHoje > 0 ? `${eventosHoje} ${eventosHoje === 1 ? 'evento hoje' : 'eventos hoje'}` : 'Calendário mensal',
+        missoes: `P ${pauloPts} × ${isabelaPts} I pts`,
+        cardapio: itensEmFalta > 0 ? `${itensEmFalta} em falta` : 'Semana & despensa',
+        compras: comprasPendentes > 0 ? `${comprasPendentes} ${comprasPendentes === 1 ? 'item' : 'itens'}` : 'Lista em dia',
+        despesas: despesasPendentes > 0 ? `${despesasPendentes} pend. · ${totalDocs} docs` : `${totalDocs} ${totalDocs === 1 ? 'doc' : 'docs'} no cofre`,
+        veiculos: fuelStats.mediaGeralKmL ? `${fuelStats.mediaGeralKmL.toFixed(1).replace('.', ',')} km/L` : `${fuelStats.registros.length} abastec.`
+      };
 
       container.innerHTML = FAMILIA_SUBTABS.map(st => {
-        let label = st.label;
-        if (st.id === 'compras' && comprasPendentes > 0) label += ` (${comprasPendentes})`;
-        if (st.id === 'cardapio' && itensEmFalta > 0) label += ` (${itensEmFalta})`;
         const activeCls = currentFamiliaSubtab === st.id ? 'active' : '';
-        return `<button type="button" class="pill sub-pill ${activeCls}" onclick="switchFamiliaSubtab('${st.id}')">${escapeHTML(label)}</button>`;
+        const meta = metaMap[st.id] || '';
+        return `
+          <button type="button" class="familia-subnav-card ${activeCls}" onclick="switchFamiliaSubtab('${st.id}')">
+            <span class="sub-card-icon">${st.icon}</span>
+            <span class="sub-card-info">
+              <span class="sub-card-title">${escapeHTML(st.title)}</span>
+              <span class="sub-card-meta">${escapeHTML(meta)}</span>
+            </span>
+          </button>
+        `;
       }).join('');
 
       FAMILIA_SUBTABS.forEach(st => {
