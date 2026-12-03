@@ -1,8 +1,3 @@
-
-
-
-
-=== PARTE 1/5 ===
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
@@ -1251,11 +1246,7 @@
 
     <main class="app-content">
       <!-- NAVEGAÇÃO POR DIA NA REDE DE APOIO -->
-      <di
-=== FIM PARTE 1/5 ===
-
-=== PARTE 2/5 ===
-v class="day-switcher-bar">
+      <div class="day-switcher-bar">
         <button type="button" class="day-nav-btn" onclick="shiftApoioDay(-1)" title="Dia anterior">◀</button>
         <div class="day-center-info">
           <strong id="apoio-day-label">Hoje · 24/11</strong>
@@ -2643,11 +2634,7 @@ v class="day-switcher-bar">
             veiculo,
             date,
             odometro,
-            litr
-=== FIM PARTE 2/5 ===
-
-=== PARTE 3/5 ===
-os,
+            litros,
             valor,
             combustivel,
             tanqueCheio,
@@ -4041,11 +4028,7 @@ os,
       const unitPriceInitial = item ? getMercadoItemUnitPrice(item) : 0;
       const initialFieldVal = unitPriceInitial > 0 ? unitPriceInitial.toFixed(2).replace('.', ',') : '';
       const catInitial = item ? (item.categoria || inferMercadoCategoria(item.item)) : 'Mercearia';
-      const lojaInitial = item ? (item.loja || (selectedMercadoLojaFilte
-=== FIM PARTE 3/5 ===
-
-=== PARTE 4/5 ===
-r !== 'Todas' ? selectedMercadoLojaFilter : 'Supermercado')) : (selectedMercadoLojaFilter !== 'Todas' ? selectedMercadoLojaFilter : 'Supermercado');
+      const lojaInitial = item ? (item.loja || (selectedMercadoLojaFilter !== 'Todas' ? selectedMercadoLojaFilter : 'Supermercado')) : (selectedMercadoLojaFilter !== 'Todas' ? selectedMercadoLojaFilter : 'Supermercado');
       const catalog = appState.mercadoCatalogo || [];
 
       openSheet(item ? 'Editar Item da Lista ✏️' : 'Novo Item da Lista 🛒', `
@@ -5394,11 +5377,7 @@ r !== 'Todas' ? selectedMercadoLojaFilter : 'Supermercado')) : (selectedMercadoL
         </div>
         <input type="hidden" id="inp-mis-freq-tipo" value="${escapeHTML(defaultFreq)}" />
 
-        <div id="mis-freq-panel-diaria" class="${defaultFreq === 'diaria' ? '' : 'hidden'}"
-=== FIM PARTE 4/5 ===
-
-=== PARTE 5/5 ===
->
+        <div id="mis-freq-panel-diaria" class="${defaultFreq === 'diaria' ? '' : 'hidden'}">
           <p class="hint" style="margin-top:6px;">🔁 Aparece todos os dias na rotina fixa da Duda.</p>
         </div>
 
@@ -6636,5 +6615,3 @@ r !== 'Todas' ? selectedMercadoLojaFilter : 'Supermercado')) : (selectedMercadoL
   </script>
 </body>
 </html>
-
-=== FIM PARTE 5/5 ===
