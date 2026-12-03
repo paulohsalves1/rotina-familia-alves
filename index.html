@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.63 - 03/12/2026 10:22
+  - Versão atual: V3.62 - 03/12/2026 09:46
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -1265,7 +1265,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.63 - 03/12/2026 10:22</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.62 - 03/12/2026 09:46</div>
     </div>
   </div>
 
@@ -1819,7 +1819,7 @@
       appId: "1:809425013156:web:71b324195a355ac29ad931"
     };
 
-    const APP_VERSION_LABEL = "V3.63 - 03/12/2026 10:22";
+    const APP_VERSION_LABEL = "V3.62 - 03/12/2026 09:46";
 
     const FINANCAS_BRIDGE_CONFIG = {
       dbUrl: "https://financas-paulo-isabela-default-rtdb.firebaseio.com",
@@ -2251,85 +2251,27 @@
       }
     }
 
-    // Blindagem de sincronização: janela de proteção por ramo + sequência monotônica anti-retrocesso
     const localBranchWriteTimestamps = {};
-    const localBranchSeq = {};
-    const remoteBranchSeq = {};
-    const BRANCH_LOCK_MS = 3500;
-    let pendingRemoteRenderTimer = null;
-
-    function isSafeStorageQuotaError(err) {
-      return err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
-    }
-
-    function persistLocalSnapshotSafe() {
-      try {
-        localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
-      } catch (err) {
-        if (isSafeStorageQuotaError(err)) {
-          if (Array.isArray(appState.saude && appState.saude.historicoDoses)) {
-            appState.saude.historicoDoses = appState.saude.historicoDoses.slice(0, 40);
-          }
-          if (Array.isArray(appState.historicoEstrelas)) {
-            appState.historicoEstrelas = appState.historicoEstrelas.slice(0, 40);
-          }
-          if (Array.isArray(appState.abastecimento && appState.abastecimento.registros)) {
-            appState.abastecimento.registros = appState.abastecimento.registros.slice(0, 60);
-          }
-          try {
-            localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
-          } catch (_) {
-            console.warn("LocalStorage sem espaço disponível; mantendo estado em memória.");
-          }
-        }
-      }
-    }
-
-    function isSafeHttpUrl(urlStr) {
-      if (!urlStr || typeof urlStr !== 'string') return false;
-      const trimmed = urlStr.trim();
-      if (!trimmed) return false;
-      try {
-        const parsed = new URL(trimmed);
-        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-      } catch (_) {
-        return false;
-      }
-    }
+    const BRANCH_LOCK_MS = 2200;
 
     function saveState(changedPaths = null) {
       trimHistoricos();
-      persistLocalSnapshotSafe();
+      localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
       const now = Date.now();
       if (db) {
         if (Array.isArray(changedPaths) && changedPaths.length > 0) {
           const patch = {};
           changedPaths.forEach(p => {
             localBranchWriteTimestamps[p] = now;
-            localBranchSeq[p] = (localBranchSeq[p] || 0) + 1;
             if (appState[p] !== undefined) patch[p] = appState[p];
           });
-          patch._branchSeq = { ...(appState._branchSeq || {}), ...localBranchSeq };
           db.update(patch).catch(err => console.warn("Erro update Firebase:", err));
         } else {
-          Object.keys(appState).forEach(k => {
-            if (k === '_branchSeq') return;
-            localBranchWriteTimestamps[k] = now;
-            localBranchSeq[k] = (localBranchSeq[k] || 0) + 1;
-          });
-          const fullPayload = { ...appState, _branchSeq: { ...(appState._branchSeq || {}), ...localBranchSeq } };
-          db.set(fullPayload).catch(err => console.warn("Erro set Firebase:", err));
+          Object.keys(appState).forEach(k => { localBranchWriteTimestamps[k] = now; });
+          db.set(appState).catch(err => console.warn("Erro set Firebase:", err));
         }
       }
       renderAll();
-    }
-
-    function isUserActivelyEditingModal() {
-      const sheet = document.getElementById('bottom-sheet');
-      const pin = document.getElementById('pin-modal');
-      const sheetOpen = sheet && !sheet.classList.contains('hidden');
-      const pinOpen = pin && !pin.classList.contains('hidden');
-      return Boolean(sheetOpen || pinOpen);
     }
 
     if (db) {
@@ -2340,7 +2282,7 @@
 
       db.on('value', (snapshot) => {
         const remoteData = snapshot.val();
-        if (remoteData && typeof remoteData === 'object') {
+        if (remoteData) {
           const now = Date.now();
           const isAlreadyInit = !!remoteData.initialized || !!appState.initialized;
           const emptyAwareBase = isAlreadyInit
@@ -2359,25 +2301,11 @@
               }
             : defaultState;
           const merged = { ...emptyAwareBase, ...remoteData, initialized: true };
-          const incomingSeq = (remoteData._branchSeq && typeof remoteData._branchSeq === 'object') ? remoteData._branchSeq : {};
-
-          const allBranches = new Set([
-            ...Object.keys(localBranchWriteTimestamps),
-            ...Object.keys(localBranchSeq)
-          ]);
-          allBranches.forEach(branch => {
-            const lastWrite = localBranchWriteTimestamps[branch] || 0;
-            const localS = localBranchSeq[branch] || 0;
-            const remoteS = Number(incomingSeq[branch] || remoteBranchSeq[branch] || 0);
-            const withinLock = (now - lastWrite) < BRANCH_LOCK_MS;
-            const localAhead = localS > remoteS;
-            if ((withinLock || localAhead) && appState[branch] !== undefined) {
+          Object.keys(localBranchWriteTimestamps).forEach(branch => {
+            if (now - localBranchWriteTimestamps[branch] < BRANCH_LOCK_MS && appState[branch] !== undefined) {
               merged[branch] = appState[branch];
-            } else if (remoteS > 0) {
-              remoteBranchSeq[branch] = remoteS;
             }
           });
-
           appState = merged;
           appState.pins = normalizePins(appState);
           appState.integrantes = normalizeIntegrantes(appState.integrantes);
@@ -2395,7 +2323,7 @@
           if (!Array.isArray(appState.documentos)) appState.documentos = [];
           if (!appState.checkinsApoio || typeof appState.checkinsApoio !== 'object') appState.checkinsApoio = {};
           localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
-          scheduleSafeRenderAll();
+          renderAll();
         } else {
           db.set(appState);
         }
@@ -3790,19 +3718,19 @@
       const activeSessionProfile = sessionStorage.getItem('familia_alves_session_profile');
       if (activeSessionProfile === 'Paulo' || activeSessionProfile === 'Isabela') {
         applyProfileView(activeSessionProfile);
-        scheduleSafeRenderAll();
+        renderAll();
         return;
       }
 
       const lockedPublicMode = localStorage.getItem('familia_alves_public_mode');
       if (lockedPublicMode === 'Duda' || lockedPublicMode === 'Apoio') {
         applyProfileView(lockedPublicMode);
-        scheduleSafeRenderAll();
+        renderAll();
         return;
       }
 
       document.getElementById('profile-gate').classList.remove('hidden');
-      scheduleSafeRenderAll();
+      renderAll();
     }
 
     function selectPinWho(who) {
@@ -3823,12 +3751,11 @@
     }
 
     function selectPublicProfile(profile) {
-      pendingAdultTarget = null;
       sessionStorage.removeItem('familia_alves_session_profile');
       localStorage.setItem('familia_alves_public_mode', profile);
       document.getElementById('profile-gate').classList.add('hidden');
       applyProfileView(profile);
-      scheduleSafeRenderAll();
+      renderAll();
     }
 
     function applyProfileView(profile) {
@@ -3911,7 +3838,7 @@
         sessionStorage.setItem('familia_alves_session_profile', targetProfile);
         document.getElementById('profile-gate').classList.add('hidden');
         applyProfileView(targetProfile);
-        scheduleSafeRenderAll();
+        renderAll();
       } else {
         showToast(`Senha de ${targetProfile} incorreta!`, true);
         document.getElementById('pin-input').value = '';
@@ -7122,7 +7049,7 @@
         ? docs.map(d => {
             const p = d.pessoa || 'Família';
             const meta = memberMeta[p] || { emoji: '📄', cor: '#4A7C59' };
-            const hasSafeUrl = isSafeHttpUrl(d.linkAnexo);
+            const hasSafeUrl = d.linkAnexo && /^https?:\/\//i.test(d.linkAnexo.trim());
             return `
               <div class="doc-vault-card">
                 <div class="doc-vault-top">
@@ -7161,7 +7088,7 @@
         <div class="docs-mirror-box">
           <span class="sub-title" style="margin-bottom:4px; display:block;">🔐 Documentos Essenciais da Duda</span>
           ${essentials.map(d => {
-            const hasSafeUrl = isSafeHttpUrl(d.linkAnexo);
+            const hasSafeUrl = d.linkAnexo && /^https?:\/\//i.test(d.linkAnexo.trim());
             return `
               <div class="doc-mirror-row">
                 <div style="flex:1; min-width:0;">
@@ -7330,15 +7257,6 @@
       renderApoio();
       renderAdminDuda();
       renderDuda();
-    }
-
-    function scheduleSafeRenderAll() {
-      if (pendingRemoteRenderTimer) clearTimeout(pendingRemoteRenderTimer);
-      if (isUserActivelyEditingModal()) {
-        pendingRemoteRenderTimer = setTimeout(scheduleSafeRenderAll, 800);
-        return;
-      }
-      scheduleSafeRenderAll();
     }
 
     function renderHoje() {
