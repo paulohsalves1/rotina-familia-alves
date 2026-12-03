@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.58 - 02/12/2026 21:27
+  - Versão atual: V3.59 - 03/12/2026 00:30
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -801,6 +801,273 @@
     .nav-item.active { color: var(--primary-dark); background: var(--primary-soft); border-color: var(--primary-border); }
     .nav-item.active small { font-weight: 800; }
 
+
+    /* SUB-NAVEGAÇÃO ABA FAMÍLIA */
+    .familia-subnav {
+      margin-top: -4px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .pill.sub-pill {
+      background: var(--bg-adult);
+      border-color: var(--border);
+      color: var(--text-main);
+      font-size: 12.5px;
+      padding: 7px 13px;
+    }
+    .pill.sub-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(74, 124, 89, 0.22);
+    }
+
+    /* PLACAR MISSÕES DO CASAL */
+    .couple-score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .couple-player-box {
+      background: var(--bg-adult);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .couple-player-box.leader {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+    .couple-player-box span {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .couple-player-box strong {
+      display: block;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin-top: 2px;
+    }
+    .couple-player-box small {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .couple-split-bar {
+      height: 10px;
+      background: var(--accent-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .couple-split-paulo {
+      height: 100%;
+      background: #2B6CB0;
+      transition: width 0.3s ease;
+    }
+    .couple-split-isabela {
+      height: 100%;
+      background: #B83280;
+      transition: width 0.3s ease;
+    }
+
+    /* CARDÁPIO SEMANAL & DESPENSA DE 3 ESTADOS */
+    .meal-day-card {
+      background: var(--bg-adult);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      transition: border-color 0.15s ease;
+    }
+    .meal-day-card.today {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+    .meal-day-card:last-child { margin-bottom: 0; }
+    .meal-day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .meal-day-head strong {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .meal-slot-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: 13px;
+      padding: 3px 0;
+      color: var(--text-main);
+    }
+    .meal-slot-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 118px;
+      flex-shrink: 0;
+    }
+    .meal-slot-val.empty {
+      color: var(--text-muted);
+      font-style: italic;
+      opacity: 0.75;
+    }
+
+    .pantry-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .pantry-row:last-child { border-bottom: none; }
+    .pantry-state-group {
+      display: inline-flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .pantry-state-btn {
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-adult);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.12s ease;
+    }
+    .pantry-state-btn.active-tem {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .pantry-state-btn.active-acabando {
+      background: var(--note-bg);
+      border-color: #EAB308;
+      color: var(--note-text);
+    }
+    .pantry-state-btn.active-acabou {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    /* COFRE DE DOCUMENTOS IMPORTANTES & ESPELHO */
+    .doc-vault-card {
+      background: var(--bg-adult);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 9px;
+    }
+    .doc-vault-card:last-child { margin-bottom: 0; }
+    .doc-vault-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .doc-number-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .doc-actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .btn-doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-border);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .docs-mirror-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .doc-mirror-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-adult);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 12.5px;
+    }
+
+    /* CHECK-IN DIÁRIO DO CUIDADOR */
+    .checkin-pills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .checkin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary-dark);
+      padding: 5px 10px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .checkin-obs-box {
+      margin-top: 8px;
+      background: var(--note-bg);
+      border: 1px solid var(--note-border);
+      color: var(--note-text);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
     /* TEMA INFANTIL (MODO DUDA) */
     .duda-theme { min-height: 100vh; background: var(--duda-bg); padding: 18px 16px 64px; font-family: 'Nunito', sans-serif; }
     .duda-theme * { font-family: 'Nunito', 'Plus Jakarta Sans', sans-serif; }
@@ -940,7 +1207,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.57 - 02/12/2026 21:27</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.59 - 03/12/2026 00:30</div>
     </div>
   </div>
 
@@ -1030,6 +1297,9 @@
           </div>
         </div>
 
+        <!-- RESUMO AUTOMÁTICO DO CHECK-IN DO CUIDADOR -->
+        <div id="hoje-checkin-apoio-box"></div>
+
         <div class="card card-note">
           <div class="card-header">
             <h2 id="mural-card-title">📌 Mural do Dia</h2>
@@ -1043,67 +1313,146 @@
       <!-- ABA 2: FAMÍLIA -->
       <section id="tab-familia" class="tab-view">
         <div id="familia-filter-pills" class="filter-pills"></div>
+        <div id="familia-subnav-pills" class="filter-pills familia-subnav"></div>
 
-        <div class="card calendar-card">
-          <div class="cal-header">
-            <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">◀</button>
-            <h2 id="cal-month-label">Novembro 2026</h2>
-            <button type="button" class="cal-nav-btn" onclick="changeMonth(1)">▶</button>
+        <!-- SUB-ABA 1: AGENDA -->
+        <div id="familia-sub-agenda" class="familia-subview">
+          <div class="card calendar-card">
+            <div class="cal-header">
+              <button type="button" class="cal-nav-btn" onclick="changeMonth(-1)">◀</button>
+              <h2 id="cal-month-label">Novembro 2026</h2>
+              <button type="button" class="cal-nav-btn" onclick="changeMonth(1)">▶</button>
+            </div>
+            <div class="cal-weekdays">
+              <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+            </div>
+            <div id="cal-days-grid" class="cal-grid"></div>
           </div>
-          <div class="cal-weekdays">
-            <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 id="selected-day-title">📅 Eventos do Dia</h2>
+              <div class="btn-group-mini">
+                <button type="button" class="btn-mini" onclick="openDayInHojeTab()">Abrir Dia ↗</button>
+                <button type="button" class="btn-mini" onclick="openModalAgenda(null, selectedDateISO)">+ Compromisso</button>
+              </div>
+            </div>
+            <div id="agenda-list" class="agenda-list"></div>
           </div>
-          <div id="cal-days-grid" class="cal-grid"></div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2 id="selected-day-title">📅 Eventos do Dia</h2>
-            <div class="btn-group-mini">
-              <button type="button" class="btn-mini" onclick="openDayInHojeTab()">Abrir Dia ↗</button>
-              <button type="button" class="btn-mini" onclick="openModalAgenda(null, selectedDateISO)">+ Compromisso</button>
+        <!-- SUB-ABA 2: MISSÕES DO CASAL COM PLACAR -->
+        <div id="familia-sub-missoes" class="familia-subview hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>🏆 Placar do Casal</h2>
+              <div class="btn-group-mini" id="casal-placar-period-btns"></div>
             </div>
+            <div id="casal-placar-box"></div>
           </div>
-          <div id="agenda-list" class="agenda-list"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>✅ Tarefas & Pontuação</h2>
+              <button type="button" class="btn-mini" onclick="openModalMissaoCasal()">+ Missão</button>
+            </div>
+            <p class="hint">Toque em uma tarefa para registrar quem concluiu e somar pontos no placar.</p>
+            <div id="casal-missoes-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>📜 Extrato Transparente</h2>
+            </div>
+            <p class="hint">Histórico detalhado de quem concluiu cada tarefa e os pontos ganhos.</p>
+            <div id="casal-extrato-list" class="star-log-list"></div>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2>🛒 Lista de Compras</h2>
-            <div class="btn-group-mini">
-              <button type="button" class="btn-mini export" onclick="openModalMercadoFrequentes()" title="Adicionar itens frequentes com 1 toque">⚡ Frequentes</button>
-              <button type="button" class="btn-mini export" onclick="copyMercadoWhatsApp()" title="Copiar lista organizada por seção para WhatsApp">📋 Copiar</button>
-              <button type="button" class="btn-mini" onclick="openBridgeFromMercado()" title="Enviar fechamento das compras ao Finanças">💸 Fechar</button>
-              <button type="button" class="btn-mini" onclick="openModalMercado()">+ Item</button>
+        <!-- SUB-ABA 3: CARDÁPIO & DESPENSA -->
+        <div id="familia-sub-cardapio" class="familia-subview hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>🍽️ Cardápio da Semana</h2>
+              <div class="btn-group-mini">
+                <button type="button" class="btn-mini export" onclick="copyCardapioWhatsApp()" title="Copiar cardápio da semana para WhatsApp">📋 Copiar</button>
+                <button type="button" class="btn-mini penalty" onclick="clearCardapioSemana()" title="Limpar planejamento da semana">🧹 Limpar</button>
+              </div>
             </div>
+            <p class="hint">Toque em qualquer dia (Seg a Dom) para editar lanche, almoço e jantar ou enviar ingredientes faltantes para Compras.</p>
+            <div id="cardapio-semana-list"></div>
           </div>
-          <div id="mercado-summary"></div>
-          <div id="mercado-toolbar"></div>
-          <div id="mercado-list" class="check-list"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>🥫 Despensa da Casa</h2>
+              <div class="btn-group-mini">
+                <button type="button" class="btn-mini export" onclick="syncAllDespensaToMercado()" title="Enviar todos os itens Acabando ou Acabou para Lista de Compras">📥 Enviar Falta</button>
+                <button type="button" class="btn-mini" onclick="openModalNovoItemDespensa()">+ Item</button>
+              </div>
+            </div>
+            <p class="hint">Marque 🟢 Tem, 🟡 Acabando ou 🔴 Acabou. Itens em falta vão direto para Compras sem duplicar.</p>
+            <div id="despensa-toolbar"></div>
+            <div id="despensa-list"></div>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2>💸 Despesas Compartilhadas</h2>
-            <div class="btn-group-mini">
-              <button type="button" class="btn-mini export" onclick="openExportModal('despesas')" title="Copiar extrato ou gerar PDF">📤 Exportar</button>
-              <button type="button" class="btn-mini" onclick="openModalDespesa()">+ Despesa</button>
+        <!-- SUB-ABA 4: COMPRAS -->
+        <div id="familia-sub-compras" class="familia-subview hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>🛒 Lista de Compras</h2>
+              <div class="btn-group-mini">
+                <button type="button" class="btn-mini export" onclick="openModalMercadoFrequentes()" title="Adicionar itens frequentes com 1 toque">⚡ Frequentes</button>
+                <button type="button" class="btn-mini export" onclick="copyMercadoWhatsApp()" title="Copiar lista organizada por seção para WhatsApp">📋 Copiar</button>
+                <button type="button" class="btn-mini" onclick="openBridgeFromMercado()" title="Enviar fechamento das compras ao Finanças">💸 Fechar</button>
+                <button type="button" class="btn-mini" onclick="openModalMercado()">+ Item</button>
+              </div>
             </div>
+            <div id="mercado-summary"></div>
+            <div id="mercado-toolbar"></div>
+            <div id="mercado-list" class="check-list"></div>
           </div>
-          <div id="familia-despesas-summary"></div>
-          <div id="familia-despesas-list"></div>
         </div>
 
-        <div class="card">
-          <div class="card-header">
-            <h2>⛽ Abastecimento & Consumo</h2>
-            <div class="btn-group-mini">
-              <button type="button" class="btn-mini export" onclick="openAbastecimentoModal()" title="Abrir painel completo, filtros e troca de óleo">📊 Painel</button>
-              <button type="button" class="btn-mini" onclick="openModalNovoAbastecimento(null, { fromFamiliaTab: true })">+ Abastecer</button>
+        <!-- SUB-ABA 5: DESPESAS & DOCUMENTOS -->
+        <div id="familia-sub-despesas" class="familia-subview hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>💸 Despesas Compartilhadas</h2>
+              <div class="btn-group-mini">
+                <button type="button" class="btn-mini export" onclick="openExportModal('despesas')" title="Copiar extrato ou gerar PDF">📤 Exportar</button>
+                <button type="button" class="btn-mini" onclick="openModalDespesa()">+ Despesa</button>
+              </div>
             </div>
+            <div id="familia-despesas-summary"></div>
+            <div id="familia-despesas-list"></div>
           </div>
-          <div id="familia-abastecimento-summary"></div>
-          <div id="familia-abastecimento-list"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>🔐 Cofre de Documentos</h2>
+              <button type="button" class="btn-mini" onclick="openModalDocumento()">+ Documento</button>
+            </div>
+            <p class="hint">Números importantes com cópia em 1 toque e link de anexo. Itens essenciais da Duda aparecem na Saúde e na Rede de Apoio.</p>
+            <div id="documentos-filter-pills" class="filter-pills" style="margin-bottom:10px;"></div>
+            <div id="documentos-vault-list"></div>
+          </div>
+        </div>
+
+        <!-- SUB-ABA 6: VEÍCULOS -->
+        <div id="familia-sub-veiculos" class="familia-subview hidden">
+          <div class="card">
+            <div class="card-header">
+              <h2>⛽ Abastecimento & Consumo</h2>
+              <div class="btn-group-mini">
+                <button type="button" class="btn-mini export" onclick="openAbastecimentoModal()" title="Abrir painel completo, filtros e troca de óleo">📊 Painel</button>
+                <button type="button" class="btn-mini" onclick="openModalNovoAbastecimento(null, { fromFamiliaTab: true })">+ Abastecer</button>
+              </div>
+            </div>
+            <div id="familia-abastecimento-summary"></div>
+            <div id="familia-abastecimento-list"></div>
+          </div>
         </div>
       </section>
 
@@ -1268,6 +1617,15 @@
         </div>
       </div>
 
+      <!-- CHECK-IN DIÁRIO DO CUIDADOR -->
+      <div class="card">
+        <div class="card-header">
+          <h2 id="apoio-checkin-title">📋 Check-in Diário da Duda</h2>
+          <button type="button" class="btn-mini" id="btn-apoio-checkin" onclick="openModalCheckinApoio()">+ Registrar</button>
+        </div>
+        <div id="apoio-checkin-box"></div>
+      </div>
+
       <!-- AGENDA FILTRADA SÓ DA DUDA (INCLUINDO COMPROMISSOS DA FAMÍLIA) -->
       <div class="card">
         <div class="card-header">
@@ -1403,7 +1761,7 @@
       appId: "1:809425013156:web:71b324195a355ac29ad931"
     };
 
-    const APP_VERSION_LABEL = "V3.57 - 02/12/2026 16:24";
+    const APP_VERSION_LABEL = "V3.59 - 03/12/2026 00:30";
 
     const FINANCAS_BRIDGE_CONFIG = {
       dbUrl: "https://financas-paulo-isabela-default-rtdb.firebaseio.com",
@@ -1539,6 +1897,11 @@
     let adminWeekSelectedDateISO = todayISO;
     let currentAgendaFilter = 'Todos';
     let selectedFuelVehicleFilter = 'Todos';
+    let currentFamiliaSubtab = 'agenda';
+    let casalPlacarPeriodo = 'semana';
+    let selectedDespensaFilter = 'Todos';
+    let despensaSearchQuery = '';
+    let selectedDocumentosFilter = 'Todos';
 
     const DEFAULT_INTEGRANTES = [
       { id: 'int_fam', nome: 'Família', emoji: '🏡', cor: '#4A7C59', fixo: true },
@@ -1656,6 +2019,26 @@
         { id: 102, date: todayISO, descricao: "Farmácia · Xarope e soro", valor: 54.00, pagoPor: "Paulo", dividido: true, status: "pendente", enviadoFinanceiro: false }
       ],
       abastecimento: JSON.parse(JSON.stringify(DEFAULT_ABASTECIMENTO)),
+      casalMissoes: [
+        { id: 1, titulo: "Lavar e guardar a louça do jantar", emoji: "🍽️", pontos: 2, frequenciaTipo: "diaria", diasSemana: [], diaMes: null, responsavelSugerido: "Casal", descricao: "Deixar a pia limpa e seca para o dia seguinte.", concluidaPontual: false },
+        { id: 2, titulo: "Colocar o lixo para coleta", emoji: "🗑️", pontos: 2, frequenciaTipo: "semanal", diasSemana: [1, 3, 5], diaMes: null, responsavelSugerido: "Paulo", descricao: "Recolher lixos da cozinha e banheiros.", concluidaPontual: false },
+        { id: 3, titulo: "Organizar a sala antes de dormir", emoji: "🛋️", pontos: 1, frequenciaTipo: "diaria", diasSemana: [], diaMes: null, responsavelSugerido: "Casal", descricao: "Guardar almofadas, controles e brinquedos.", concluidaPontual: false }
+      ],
+      casalMissoesHistorico: [],
+      cardapioSemanal: {
+        seg: { lanche: "Fruta picada, biscoito integral e suco", almoco: "Arroz, feijão, filé de frango e salada", jantar: "Sopa de legumes com macarrão" },
+        ter: { lanche: "Pão de queijo e suco natural", almoco: "Arroz, feijão, carne moída e purê", jantar: "Omelete com legumes e torradas" },
+        qua: { lanche: "Bolo caseiro e água de coco", almoco: "Macarrão ao sugo com almôndegas", jantar: "Caldo de feijão com torradinhas" },
+        qui: { lanche: "Iogurte e banana", almoco: "Arroz, feijão, peixe grelhado e legumes", jantar: "Crepioca recheada e fruta" },
+        sex: { lanche: "Sanduíche natural e suco", almoco: "Arroz, feijão, bife acebolado e salada", jantar: "Pizza caseira / lanche em família" },
+        sab: { lanche: "Frutas da estação", almoco: "Almoço especial de sábado", jantar: "Lanche leve" },
+        dom: { lanche: "Pipoca / fruta", almoco: "Almoço em família", jantar: "Sopa ou lanche rápido" }
+      },
+      documentos: [
+        { id: 1, pessoa: "Duda", titulo: "Carteirinha Unimed", numero: "0045.8899.12", validade: "", linkAnexo: "", observacao: "Plano de saúde Duda", essencialDuda: true },
+        { id: 2, pessoa: "Duda", titulo: "Cartão Nacional do SUS", numero: "", validade: "", linkAnexo: "", observacao: "Número do CNS da Duda", essencialDuda: true }
+      ],
+      checkinsApoio: {},
       saude: {
         remedios: [
           {
@@ -1707,16 +2090,33 @@
     }
 
     function normalizeMercadoCatalogo(list) {
-      const base = Array.isArray(list) ? [...list] : [];
+      const base = Array.isArray(list) ? list.map(i => ({
+        ...i,
+        estoqueStatus: ['tem', 'acabando', 'acabou'].includes(i && i.estoqueStatus) ? i.estoqueStatus : 'tem'
+      })) : [];
       const existing = new Set(base.map(i => (i.nome || '').toLowerCase().trim()));
       (defaultState.mercadoCatalogo || []).forEach(defItem => {
         const key = (defItem.nome || '').toLowerCase().trim();
         if (key && !existing.has(key)) {
-          base.push({ ...defItem });
+          base.push({ ...defItem, estoqueStatus: 'tem' });
           existing.add(key);
         }
       });
       return base;
+    }
+
+    function normalizeCardapioSemanal(raw) {
+      const days = ['seg', 'ter', 'qua', 'qui', 'sex', 'sab', 'dom'];
+      const out = {};
+      days.forEach(k => {
+        const srcDay = (raw && raw[k]) || {};
+        out[k] = {
+          lanche: String(srcDay.lanche || ''),
+          almoco: String(srcDay.almoco || ''),
+          jantar: String(srcDay.jantar || '')
+        };
+      });
+      return out;
     }
 
     function normalizeIntegrantes(list) {
@@ -1775,6 +2175,11 @@
     if (!Array.isArray(appState.historicoEstrelas)) appState.historicoEstrelas = defaultState.historicoEstrelas;
     if (!appState.missoesHistorico) appState.missoesHistorico = {};
     if (!appState.logisticaPorDia) appState.logisticaPorDia = {};
+    if (!Array.isArray(appState.casalMissoes)) appState.casalMissoes = defaultState.casalMissoes;
+    if (!Array.isArray(appState.casalMissoesHistorico)) appState.casalMissoesHistorico = [];
+    appState.cardapioSemanal = normalizeCardapioSemanal(appState.cardapioSemanal);
+    if (!Array.isArray(appState.documentos)) appState.documentos = defaultState.documentos;
+    if (!appState.checkinsApoio || typeof appState.checkinsApoio !== 'object') appState.checkinsApoio = {};
 
     function trimHistoricos() {
       if (Array.isArray(appState.saude.historicoDoses) && appState.saude.historicoDoses.length > 120) {
@@ -1831,7 +2236,10 @@
                 mercado: [],
                 despesas: [],
                 desejos: [],
-                historicoEstrelas: []
+                historicoEstrelas: [],
+                casalMissoes: [],
+                casalMissoesHistorico: [],
+                documentos: []
               }
             : defaultState;
           const merged = { ...emptyAwareBase, ...remoteData, initialized: true };
@@ -1851,6 +2259,11 @@
           if (!Array.isArray(appState.historicoEstrelas)) appState.historicoEstrelas = [];
           if (!appState.missoesHistorico) appState.missoesHistorico = {};
           if (!appState.logisticaPorDia) appState.logisticaPorDia = {};
+          if (!Array.isArray(appState.casalMissoes)) appState.casalMissoes = [];
+          if (!Array.isArray(appState.casalMissoesHistorico)) appState.casalMissoesHistorico = [];
+          appState.cardapioSemanal = normalizeCardapioSemanal(appState.cardapioSemanal);
+          if (!Array.isArray(appState.documentos)) appState.documentos = [];
+          if (!appState.checkinsApoio || typeof appState.checkinsApoio !== 'object') appState.checkinsApoio = {};
           localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
           renderAll();
         } else {
@@ -2250,9 +2663,10 @@
                 'Compra Lançada no Finanças! 🎉',
                 `Deseja remover os ${marcados.length} ${marcados.length === 1 ? 'item marcado (✅)' : 'itens marcados (✅)'} da lista e manter apenas o que faltou comprar?`,
                 () => {
+                  marcados.forEach(m => markCatalogoItemAsTem(m.item));
                   appState.mercado = (appState.mercado || []).filter(m => !idsRemover.has(m.id));
                   saveState(['mercado', 'mercadoHistorico', 'mercadoCatalogo']);
-                  showToast('Carrinho limpo! Itens pendentes mantidos.');
+                  showToast('Carrinho limpo e despensa atualizada (🟢 Tem)!');
                 },
                 'Limpar Carrinho (✅)',
                 false
@@ -3603,6 +4017,7 @@
         const d = parseISOToLocalDate(selectedDateISO);
         calCurrentYear = d.getFullYear();
         calCurrentMonth = d.getMonth();
+        renderFamiliaSubnav();
         renderCalendar();
         renderAgenda();
       }
@@ -3828,6 +4243,9 @@
 
     function setAgendaFilter(cat) {
       currentAgendaFilter = cat;
+      if (currentFamiliaSubtab !== 'agenda') {
+        switchFamiliaSubtab('agenda');
+      }
       renderAgendaFilterPills();
       renderCalendar();
       renderAgenda();
@@ -4009,6 +4427,7 @@
       const precoEl = document.getElementById('inp-merc-preco-unit');
       const catalog = appState.mercadoCatalogo || [];
       const match = catalog.find(c => c.nome.toLowerCase() === String(val || '').trim().toLowerCase());
+      const stockHintEl = document.getElementById('merc-despensa-stock-hint');
       if (match) {
         if (catEl && match.categoria) catEl.value = match.categoria;
         if (unitEl && match.unidade) unitEl.value = match.unidade;
@@ -4016,8 +4435,25 @@
           precoEl.value = Number(match.ultimoPreco).toFixed(2).replace('.', ',');
           updateMercadoModalPreview();
         }
-      } else if (catEl && !catEl.dataset.manual) {
-        catEl.value = inferMercadoCategoria(val);
+        if (stockHintEl) {
+          if (match.estoqueStatus === 'tem') {
+            stockHintEl.textContent = '🟢 Na Despensa consta como "Tem em casa"';
+            stockHintEl.classList.remove('hidden');
+          } else if (match.estoqueStatus === 'acabando') {
+            stockHintEl.textContent = '🟡 Na Despensa consta como "Acabando"';
+            stockHintEl.classList.remove('hidden');
+          } else if (match.estoqueStatus === 'acabou') {
+            stockHintEl.textContent = '🔴 Na Despensa consta como "Acabou"';
+            stockHintEl.classList.remove('hidden');
+          } else {
+            stockHintEl.classList.add('hidden');
+          }
+        }
+      } else {
+        if (stockHintEl) stockHintEl.classList.add('hidden');
+        if (catEl && !catEl.dataset.manual) {
+          catEl.value = inferMercadoCategoria(val);
+        }
       }
     }
 
@@ -4037,6 +4473,7 @@
         <datalist id="mercado-catalogo-datalist">
           ${catalog.map(c => `<option value="${escapeHTML(c.nome)}"></option>`).join('')}
         </datalist>
+        <div id="merc-despensa-stock-hint" class="hint hidden" style="margin-top:5px; font-weight:800; color:var(--primary-dark);"></div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
           <div>
@@ -4227,9 +4664,10 @@
         `Remover os ${qtd} ${qtd === 1 ? 'item marcado (✅)' : 'itens marcados (✅)'}${escopoTexto} da lista de compras? Os itens ainda não marcados serão mantidos.`,
         () => {
           const idsRemover = new Set(markedItems.map(m => m.id));
+          markedItems.forEach(m => markCatalogoItemAsTem(m.item));
           appState.mercado = appState.mercado.filter(m => !idsRemover.has(m.id));
-          saveState(['mercado']);
-          showToast(`${qtd} ${qtd === 1 ? 'item removido' : 'itens removidos'} da lista!`);
+          saveState(['mercado', 'mercadoCatalogo']);
+          showToast(`${qtd} ${qtd === 1 ? 'item removido' : 'itens removidos'} e marcados como 🟢 Tem na despensa!`);
         },
         `Remover (${qtd})`,
         true
@@ -5659,16 +6097,1075 @@
       openSheet('Minhas Semanas Anteriores 📅', html, null, 'Fechar');
     }
 
+
+    // ============================================================================
+    // 15B. SUB-NAVEGAÇÃO ABA FAMÍLIA (6 ATALHOS RÁPIDOS)
+    // ============================================================================
+    const FAMILIA_SUBTABS = [
+      { id: 'agenda', label: '📅 Agenda' },
+      { id: 'missoes', label: '🏆 Missões do Casal' },
+      { id: 'cardapio', label: '🍽️ Cardápio & Despensa' },
+      { id: 'compras', label: '🛒 Compras' },
+      { id: 'despesas', label: '💸 Despesas & Documentos' },
+      { id: 'veiculos', label: '⛽ Veículos' }
+    ];
+
+    function renderFamiliaSubnav() {
+      const container = document.getElementById('familia-subnav-pills');
+      if (!container) return;
+
+      const comprasPendentes = (appState.mercado || []).filter(m => !m.done).length;
+      const itensEmFalta = (appState.mercadoCatalogo || []).filter(c => c.estoqueStatus === 'acabando' || c.estoqueStatus === 'acabou').length;
+
+      container.innerHTML = FAMILIA_SUBTABS.map(st => {
+        let label = st.label;
+        if (st.id === 'compras' && comprasPendentes > 0) label += ` (${comprasPendentes})`;
+        if (st.id === 'cardapio' && itensEmFalta > 0) label += ` (${itensEmFalta})`;
+        const activeCls = currentFamiliaSubtab === st.id ? 'active' : '';
+        return `<button type="button" class="pill sub-pill ${activeCls}" onclick="switchFamiliaSubtab('${st.id}')">${escapeHTML(label)}</button>`;
+      }).join('');
+
+      FAMILIA_SUBTABS.forEach(st => {
+        const view = document.getElementById(`familia-sub-${st.id}`);
+        if (view) view.classList.toggle('hidden', currentFamiliaSubtab !== st.id);
+      });
+    }
+
+    function switchFamiliaSubtab(subId) {
+      currentFamiliaSubtab = subId;
+      renderFamiliaSubnav();
+      if (subId === 'agenda') {
+        renderCalendar();
+        renderAgenda();
+      } else if (subId === 'missoes') {
+        renderCasalMissoes();
+      } else if (subId === 'cardapio') {
+        renderCardapioSemanal();
+        renderDespensa();
+      } else if (subId === 'compras') {
+        renderMercado();
+      } else if (subId === 'despesas') {
+        renderDespesas();
+        renderDocumentosVault();
+      } else if (subId === 'veiculos') {
+        renderFamiliaAbastecimento();
+      }
+    }
+
+    // ============================================================================
+    // 15C. 🏆 MISSÕES DO CASAL COM PLACAR (PAULO × ISABELA)
+    // ============================================================================
+    function setCasalPlacarPeriodo(periodo) {
+      casalPlacarPeriodo = periodo === 'mes' ? 'mes' : 'semana';
+      renderCasalMissoes();
+    }
+
+    function getCasalFilteredHistory(periodo) {
+      const today = getTodayISO();
+      const hist = Array.isArray(appState.casalMissoesHistorico) ? appState.casalMissoesHistorico : [];
+      if (periodo === 'mes') {
+        const prefix = today.slice(0, 7);
+        return hist.filter(h => (h.date || '').startsWith(prefix));
+      }
+      const weekSet = new Set(getWeekDatesArray(getMondayOfWeekISO(today)));
+      return hist.filter(h => weekSet.has(h.date));
+    }
+
+    function isCasalMissionCompletedInCycle(m) {
+      const today = getTodayISO();
+      const hist = Array.isArray(appState.casalMissoesHistorico) ? appState.casalMissoesHistorico : [];
+      const tipo = m.frequenciaTipo || 'diaria';
+      if (tipo === 'pontual') return Boolean(m.concluidaPontual);
+      if (tipo === 'diaria') {
+        return hist.some(h => h.missaoId === m.id && h.date === today);
+      }
+      if (tipo === 'semanal') {
+        const weekSet = new Set(getWeekDatesArray(getMondayOfWeekISO(today)));
+        return hist.some(h => h.missaoId === m.id && weekSet.has(h.date));
+      }
+      if (tipo === 'mensal') {
+        const prefix = today.slice(0, 7);
+        return hist.some(h => h.missaoId === m.id && (h.date || '').startsWith(prefix));
+      }
+      return false;
+    }
+
+    function getCasalMissionFreqLabel(m) {
+      const tipo = m.frequenciaTipo || 'diaria';
+      if (tipo === 'diaria') return '🔁 Diária';
+      if (tipo === 'semanal') {
+        const dias = Array.isArray(m.diasSemana) ? m.diasSemana.map(Number) : [];
+        const nomes = WEEKDAY_ORDER_SEG_DOM.filter(d => dias.includes(d.dow)).map(d => d.label);
+        return nomes.length ? `🗓️ ${nomes.join(', ')}` : '🗓️ Semanal';
+      }
+      if (tipo === 'mensal') return `📆 Dia ${Number(m.diaMes) || 1}`;
+      return '⚡ Pontual';
+    }
+
+    function openModalConcluirMissaoCasal(missaoId) {
+      const m = (appState.casalMissoes || []).find(item => item.id === missaoId);
+      if (!m) return;
+      const defaultQuem = (m.responsavelSugerido === 'Paulo' || m.responsavelSugerido === 'Isabela')
+        ? m.responsavelSugerido
+        : getActiveAdultUser();
+      const pts = Math.max(1, Number(m.pontos) || 1);
+
+      openSheet(`Concluir Missão · +${pts} ${pts === 1 ? 'pt' : 'pts'}`, `
+        <div class="bridge-summary-card" style="margin-bottom:10px;">
+          <div>
+            <strong>${escapeHTML(m.emoji || '🏆')} ${escapeHTML(m.titulo)}</strong>
+            <small>${escapeHTML(getCasalMissionFreqLabel(m))} · Vale +${pts} ${pts === 1 ? 'ponto' : 'pontos'}</small>
+          </div>
+          <span style="font-size:20px;">🏅</span>
+        </div>
+        <label>Quem concluiu esta tarefa?</label>
+        <div class="chip-group">
+          <button type="button" class="chip-opt ${defaultQuem === 'Paulo' ? 'selected' : ''}" data-val="Paulo" onclick="selectChip(this, 'inp-casal-done-quem')">🧔🏾 Paulo</button>
+          <button type="button" class="chip-opt ${defaultQuem === 'Isabela' ? 'selected' : ''}" data-val="Isabela" onclick="selectChip(this, 'inp-casal-done-quem')">👩 Isabela</button>
+        </div>
+        <input type="hidden" id="inp-casal-done-quem" value="${escapeHTML(defaultQuem)}" />
+        <label>Data da Conclusão</label>
+        <input type="date" id="inp-casal-done-date" value="${getTodayISO()}" />
+      `, () => {
+        const quem = document.getElementById('inp-casal-done-quem').value || getActiveAdultUser();
+        const date = document.getElementById('inp-casal-done-date').value || getTodayISO();
+        const now = new Date();
+        const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        if (!Array.isArray(appState.casalMissoesHistorico)) appState.casalMissoesHistorico = [];
+        appState.casalMissoesHistorico.unshift({
+          id: Date.now(),
+          missaoId: m.id,
+          titulo: m.titulo,
+          emoji: m.emoji || '🏆',
+          pontos: pts,
+          quem,
+          date,
+          hora
+        });
+        if (appState.casalMissoesHistorico.length > 150) {
+          appState.casalMissoesHistorico = appState.casalMissoesHistorico.slice(0, 150);
+        }
+        if ((m.frequenciaTipo || 'diaria') === 'pontual') {
+          m.concluidaPontual = true;
+        }
+        saveState(['casalMissoes', 'casalMissoesHistorico']);
+        showToast(`🏆 +${pts} ${pts === 1 ? 'ponto' : 'pontos'} para ${quem}!`);
+      });
+      document.getElementById('sheet-save-btn').textContent = `✅ Somar +${pts} pts`;
+    }
+
+    function selectCasalMissionFreqMode(btn, mode) {
+      selectChip(btn, 'inp-cm-freq');
+      const semBox = document.getElementById('cm-panel-semanal');
+      const mesBox = document.getElementById('cm-panel-mensal');
+      if (semBox) semBox.classList.toggle('hidden', mode !== 'semanal');
+      if (mesBox) mesBox.classList.toggle('hidden', mode !== 'mensal');
+    }
+
+    function openModalMissaoCasal(editId = null) {
+      const item = editId ? (appState.casalMissoes || []).find(m => m.id === editId) : null;
+      const defaultEmoji = item ? (item.emoji || '🏆') : '🏆';
+      const defaultPts = item ? (Number(item.pontos) || 2) : 2;
+      const defaultFreq = item ? (item.frequenciaTipo || 'diaria') : 'diaria';
+      const defaultDias = (item && Array.isArray(item.diasSemana)) ? item.diasSemana.map(Number) : [1, 4];
+      const defaultDiaMes = (item && item.diaMes) ? Number(item.diaMes) : 10;
+      const defaultResp = item ? (item.responsavelSugerido || 'Casal') : 'Casal';
+
+      openSheet(item ? 'Editar Missão do Casal ✏️' : 'Nova Missão do Casal 🏆', `
+        <label>Título da Tarefa</label>
+        <input type="text" id="inp-cm-titulo" value="${escapeHTML(item ? item.titulo : '')}" placeholder="Ex: Lavar roupa, Fazer compras, Limpar quintal..." />
+
+        <label>Ícone</label>
+        <div class="chip-group">
+          ${['🏆', '🍽️', '🧺', '🧹', '🗑️', '🛒', '🚗', '🌱', '🐶', '💊', '📄', '💡'].map(em => `
+            <button type="button" class="chip-opt ${defaultEmoji === em ? 'selected' : ''}" data-val="${em}" onclick="selectChip(this, 'inp-cm-emoji')">${em}</button>
+          `).join('')}
+        </div>
+        <input type="hidden" id="inp-cm-emoji" value="${escapeHTML(defaultEmoji)}" />
+
+        <label>Pontuação Definida por Vocês (pontos)</label>
+        <div class="chip-group" style="margin-bottom:8px;">
+          ${[1, 2, 3, 5, 10].map(p => `
+            <button type="button" class="chip-opt ${defaultPts === p ? 'selected' : ''}" onclick="document.getElementById('inp-cm-pts').value=${p}; selectChip(this, 'inp-cm-pts-chip')">+${p} pts</button>
+          `).join('')}
+        </div>
+        <input type="hidden" id="inp-cm-pts-chip" value="${defaultPts}" />
+        <input type="number" min="1" max="100" inputmode="numeric" id="inp-cm-pts" value="${defaultPts}" placeholder="Ou digite outra pontuação..." />
+
+        <label>Frequência</label>
+        <div class="chip-group">
+          <button type="button" class="chip-opt ${defaultFreq === 'diaria' ? 'selected' : ''}" data-val="diaria" onclick="selectCasalMissionFreqMode(this, 'diaria')">🔁 Diária</button>
+          <button type="button" class="chip-opt ${defaultFreq === 'semanal' ? 'selected' : ''}" data-val="semanal" onclick="selectCasalMissionFreqMode(this, 'semanal')">🗓️ Semanal</button>
+          <button type="button" class="chip-opt ${defaultFreq === 'mensal' ? 'selected' : ''}" data-val="mensal" onclick="selectCasalMissionFreqMode(this, 'mensal')">📆 Mensal</button>
+          <button type="button" class="chip-opt ${defaultFreq === 'pontual' ? 'selected' : ''}" data-val="pontual" onclick="selectCasalMissionFreqMode(this, 'pontual')">⚡ Pontual</button>
+        </div>
+        <input type="hidden" id="inp-cm-freq" value="${escapeHTML(defaultFreq)}" />
+
+        <div id="cm-panel-semanal" class="${defaultFreq === 'semanal' ? '' : 'hidden'}">
+          <label>Dias da Semana</label>
+          <div class="chip-group" id="cm-weekdays-group">
+            ${WEEKDAY_ORDER_SEG_DOM.map(d => `
+              <button type="button" class="chip-opt ${defaultDias.includes(d.dow) ? 'selected' : ''}" data-dow="${d.dow}" onclick="toggleMissionWeekdayChip(this)">${d.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div id="cm-panel-mensal" class="${defaultFreq === 'mensal' ? '' : 'hidden'}">
+          <label>Dia do Mês (1 a 31)</label>
+          <input type="number" id="inp-cm-dia-mes" min="1" max="31" value="${defaultDiaMes}" />
+        </div>
+
+        <label>Responsável Preferencial</label>
+        <div class="chip-group">
+          <button type="button" class="chip-opt ${defaultResp === 'Casal' ? 'selected' : ''}" data-val="Casal" onclick="selectChip(this, 'inp-cm-resp')">🤝 Ambos / Quem fizer</button>
+          <button type="button" class="chip-opt ${defaultResp === 'Paulo' ? 'selected' : ''}" data-val="Paulo" onclick="selectChip(this, 'inp-cm-resp')">🧔🏾 Paulo</button>
+          <button type="button" class="chip-opt ${defaultResp === 'Isabela' ? 'selected' : ''}" data-val="Isabela" onclick="selectChip(this, 'inp-cm-resp')">👩 Isabela</button>
+        </div>
+        <input type="hidden" id="inp-cm-resp" value="${escapeHTML(defaultResp)}" />
+
+        <label>Detalhes / Combinado (opcional)</label>
+        <input type="text" id="inp-cm-desc" value="${escapeHTML(item ? (item.descricao || '') : '')}" placeholder="Ex: Inclui secar e guardar" />
+      `, () => {
+        const titulo = document.getElementById('inp-cm-titulo').value.trim();
+        const emoji = document.getElementById('inp-cm-emoji').value || '🏆';
+        const pontos = Math.max(1, parseInt(document.getElementById('inp-cm-pts').value, 10) || 1);
+        const frequenciaTipo = document.getElementById('inp-cm-freq').value || 'diaria';
+        const responsavelSugerido = document.getElementById('inp-cm-resp').value || 'Casal';
+        const descricao = document.getElementById('inp-cm-desc').value.trim();
+
+        if (!titulo) { showSheetError('Informe o título da missão do casal.'); return false; }
+
+        let diasSemana = [];
+        let diaMes = null;
+        if (frequenciaTipo === 'semanal') {
+          const btns = document.querySelectorAll('#cm-weekdays-group .chip-opt.selected');
+          diasSemana = Array.from(btns).map(b => Number(b.getAttribute('data-dow')));
+          if (!diasSemana.length) { showSheetError('Selecione pelo menos um dia da semana.'); return false; }
+        } else if (frequenciaTipo === 'mensal') {
+          diaMes = parseInt(document.getElementById('inp-cm-dia-mes').value, 10) || 1;
+        }
+
+        if (!Array.isArray(appState.casalMissoes)) appState.casalMissoes = [];
+        if (item) {
+          item.titulo = titulo;
+          item.emoji = emoji;
+          item.pontos = pontos;
+          item.frequenciaTipo = frequenciaTipo;
+          item.diasSemana = diasSemana;
+          item.diaMes = diaMes;
+          item.responsavelSugerido = responsavelSugerido;
+          item.descricao = descricao;
+          if (frequenciaTipo !== 'pontual') item.concluidaPontual = false;
+        } else {
+          appState.casalMissoes.push({
+            id: Date.now(),
+            titulo,
+            emoji,
+            pontos,
+            frequenciaTipo,
+            diasSemana,
+            diaMes,
+            responsavelSugerido,
+            descricao,
+            concluidaPontual: false
+          });
+        }
+        saveState(['casalMissoes']);
+        showToast(item ? 'Missão do casal atualizada!' : 'Missão do casal criada!');
+      });
+    }
+
+    function deleteMissaoCasal(id) {
+      openConfirmSheet('Excluir Missão do Casal', 'Remover esta tarefa da lista do casal? Os pontos já conquistados no extrato permanecem.', () => {
+        appState.casalMissoes = (appState.casalMissoes || []).filter(m => m.id !== id);
+        saveState(['casalMissoes']);
+        showToast('Missão removida.');
+      }, 'Excluir', true);
+    }
+
+    function deleteCasalExtratoLog(logId) {
+      openConfirmSheet('Estornar Conclusão', 'Remover este registro do extrato e descontar os pontos do placar?', () => {
+        appState.casalMissoesHistorico = (appState.casalMissoesHistorico || []).filter(h => h.id !== logId);
+        saveState(['casalMissoesHistorico']);
+        showToast('Registro removido e placar atualizado.');
+      }, 'Remover', true);
+    }
+
+    function renderCasalMissoes() {
+      const periodBtns = document.getElementById('casal-placar-period-btns');
+      const placarBox = document.getElementById('casal-placar-box');
+      const listEl = document.getElementById('casal-missoes-list');
+      const extratoEl = document.getElementById('casal-extrato-list');
+      if (!placarBox || !listEl || !extratoEl) return;
+
+      if (periodBtns) {
+        periodBtns.innerHTML = `
+          <button type="button" class="btn-mini ${casalPlacarPeriodo === 'semana' ? '' : 'export'}" onclick="setCasalPlacarPeriodo('semana')">Semana</button>
+          <button type="button" class="btn-mini ${casalPlacarPeriodo === 'mes' ? '' : 'export'}" onclick="setCasalPlacarPeriodo('mes')">Mês</button>
+        `;
+      }
+
+      const periodLogs = getCasalFilteredHistory(casalPlacarPeriodo);
+      let pauloPts = 0;
+      let pauloCount = 0;
+      let isabelaPts = 0;
+      let isabelaCount = 0;
+
+      periodLogs.forEach(h => {
+        const pts = Number(h.pontos) || 0;
+        if (h.quem === 'Paulo') { pauloPts += pts; pauloCount++; }
+        else if (h.quem === 'Isabela') { isabelaPts += pts; isabelaCount++; }
+      });
+
+      const totalPts = pauloPts + isabelaPts;
+      const pauloPct = totalPts > 0 ? Math.round((pauloPts / totalPts) * 100) : 50;
+      const isabelaPct = 100 - pauloPct;
+      const periodLabel = casalPlacarPeriodo === 'mes'
+        ? `${MESES_PT[parseISOToLocalDate(getTodayISO()).getMonth()]}`
+        : 'Semana Atual';
+
+      let statusBanner = `🤝 Empate em ${periodLabel}! Quem marca a próxima?`;
+      if (pauloPts > isabelaPts) {
+        statusBanner = `🧔🏾 Paulo lidera ${periodLabel} por +${pauloPts - isabelaPts} ${pauloPts - isabelaPts === 1 ? 'pt' : 'pts'}!`;
+      } else if (isabelaPts > pauloPts) {
+        statusBanner = `👩 Isabela lidera ${periodLabel} por +${isabelaPts - pauloPts} ${isabelaPts - pauloPts === 1 ? 'pt' : 'pts'}!`;
+      }
+
+      placarBox.innerHTML = `
+        <div class="couple-score-grid">
+          <div class="couple-player-box ${pauloPts > isabelaPts ? 'leader' : ''}">
+            <span>🧔🏾 Paulo</span>
+            <strong>${pauloPts} pts</strong>
+            <small>${pauloCount} ${pauloCount === 1 ? 'tarefa' : 'tarefas'}</small>
+          </div>
+          <div class="couple-player-box ${isabelaPts > pauloPts ? 'leader' : ''}">
+            <span>👩 Isabela</span>
+            <strong>${isabelaPts} pts</strong>
+            <small>${isabelaCount} ${isabelaCount === 1 ? 'tarefa' : 'tarefas'}</small>
+          </div>
+        </div>
+        <div class="couple-split-bar">
+          <div class="couple-split-paulo" style="width:${pauloPct}%"></div>
+          <div class="couple-split-isabela" style="width:${isabelaPct}%"></div>
+        </div>
+        <div class="finance-balance-banner" style="margin-bottom:0; justify-content:center;">
+          <span>${escapeHTML(statusBanner)}</span>
+        </div>
+      `;
+
+      const missoes = appState.casalMissoes || [];
+      listEl.innerHTML = missoes.length
+        ? missoes.map(m => {
+            const doneInCycle = isCasalMissionCompletedInCycle(m);
+            const freqLabel = getCasalMissionFreqLabel(m);
+            const pts = Math.max(1, Number(m.pontos) || 1);
+            const respTag = m.responsavelSugerido && m.responsavelSugerido !== 'Casal'
+              ? ` · ${m.responsavelSugerido === 'Paulo' ? '🧔🏾 Paulo' : '👩 Isabela'}`
+              : '';
+            return `
+              <div class="check-item ${doneInCycle ? 'done' : ''}">
+                <div onclick="openModalConcluirMissaoCasal(${m.id})" style="flex:1; min-width:0; cursor:pointer;">
+                  <div>
+                    <span class="mission-freq-badge ${m.frequenciaTipo === 'pontual' ? 'oneoff' : ''}">${escapeHTML(freqLabel)}</span>
+                    <span class="item-text-main">${doneInCycle ? '✅' : '⬜'} ${escapeHTML(m.emoji || '🏆')} <strong>${escapeHTML(m.titulo)}</strong></span>
+                  </div>
+                  ${m.descricao || respTag ? `<span class="mission-desc-preview">${escapeHTML((m.descricao || '') + respTag)}</span>` : ''}
+                </div>
+                <span class="item-actions-inline">
+                  <span class="week-badge-stars">+${pts} ${pts === 1 ? 'pt' : 'pts'}</span>
+                  <span class="act-icon" title="Editar" onclick="openModalMissaoCasal(${m.id})">✏️</span>
+                  <span class="act-icon" title="Excluir" onclick="deleteMissaoCasal(${m.id})">🗑️</span>
+                </span>
+              </div>
+            `;
+          }).join('')
+        : '<p class="hint" style="margin:0;">Nenhuma missão do casal cadastrada. Toque em "+ Missão" para começar.</p>';
+
+      extratoEl.innerHTML = periodLogs.length
+        ? periodLogs.slice(0, 25).map(h => `
+            <div class="star-log-row">
+              <div>
+                <strong>${h.quem === 'Paulo' ? '🧔🏾 Paulo' : '👩 Isabela'}</strong> · ${escapeHTML(h.emoji || '🏆')} ${escapeHTML(h.titulo)}
+                <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                  ${formatShortBR(h.date)}${h.hora ? ` às ${escapeHTML(h.hora)}` : ''}
+                </div>
+              </div>
+              <span class="item-actions-inline">
+                <span class="star-log-delta">+${Number(h.pontos) || 1} pts</span>
+                <span class="act-icon" title="Remover registro" onclick="deleteCasalExtratoLog(${h.id})">🗑️</span>
+              </span>
+            </div>
+          `).join('')
+        : `<p class="hint" style="margin:0;">Nenhuma conclusão registrada em ${escapeHTML(periodLabel)}.</p>`;
+    }
+
+    // ============================================================================
+    // 15D. 🍽️ CARDÁPIO SEMANAL + 🥫 DESPENSA DE 3 ESTADOS
+    // ============================================================================
+    const CARDAPIO_DIAS = [
+      { key: 'seg', nome: 'Segunda-feira', dow: 1 },
+      { key: 'ter', nome: 'Terça-feira', dow: 2 },
+      { key: 'qua', nome: 'Quarta-feira', dow: 3 },
+      { key: 'qui', nome: 'Quinta-feira', dow: 4 },
+      { key: 'sex', nome: 'Sexta-feira', dow: 5 },
+      { key: 'sab', nome: 'Sábado', dow: 6 },
+      { key: 'dom', nome: 'Domingo', dow: 0 }
+    ];
+
+    function addIngredientsListToMercado(rawText) {
+      const parts = String(rawText || '')
+        .split(/[,;
+]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      if (!parts.length) return { added: 0, skipped: 0 };
+
+      if (!Array.isArray(appState.mercado)) appState.mercado = [];
+      let added = 0;
+      let skipped = 0;
+
+      parts.forEach((rawName, idx) => {
+        const exists = appState.mercado.some(m => !m.done && m.item.toLowerCase().trim() === rawName.toLowerCase());
+        const catMatch = (appState.mercadoCatalogo || []).find(c => c.nome.toLowerCase().trim() === rawName.toLowerCase());
+        if (catMatch && catMatch.estoqueStatus === 'tem') {
+          catMatch.estoqueStatus = 'acabando';
+        }
+        if (exists) {
+          skipped++;
+        } else {
+          const cat = catMatch ? catMatch.categoria : inferMercadoCategoria(rawName);
+          const un = catMatch ? (catMatch.unidade || 'un') : 'un';
+          const unit = catMatch ? (Number(catMatch.ultimoPreco) || 0) : 0;
+          appState.mercado.push({
+            id: Date.now() + idx + Math.floor(Math.random() * 500),
+            item: catMatch ? catMatch.nome : rawName,
+            qtd: 1,
+            unidade: un,
+            precoUnit: unit,
+            valor: unit > 0 ? formatCurrencyBR(unit) : '',
+            categoria: cat,
+            loja: 'Supermercado',
+            done: false
+          });
+          upsertMercadoCatalogoItem(catMatch ? catMatch.nome : rawName, cat, un, unit, false);
+          added++;
+        }
+      });
+
+      return { added, skipped };
+    }
+
+    function openModalEditarCardapioDia(dayKey) {
+      const dayMeta = CARDAPIO_DIAS.find(d => d.key === dayKey) || CARDAPIO_DIAS[0];
+      const cardapio = normalizeCardapioSemanal(appState.cardapioSemanal);
+      const cur = cardapio[dayKey] || { lanche: '', almoco: '', jantar: '' };
+
+      openSheet(`🍽️ Cardápio · ${dayMeta.nome}`, `
+        <label>🎒 Lanche da Escola</label>
+        <input type="text" id="inp-meal-lanche" value="${escapeHTML(cur.lanche)}" placeholder="Ex: Maçã, pão de queijo e suco" />
+
+        <label>☀️ Almoço</label>
+        <input type="text" id="inp-meal-almoco" value="${escapeHTML(cur.almoco)}" placeholder="Ex: Arroz, feijão, frango grelhado e salada" />
+
+        <label>🌙 Jantar</label>
+        <input type="text" id="inp-meal-jantar" value="${escapeHTML(cur.jantar)}" placeholder="Ex: Sopa de legumes ou omelete" />
+
+        <hr class="divider" />
+        <label>🛒 Enviar Ingredientes em Falta p/ Compras (opcional)</label>
+        <input type="text" id="inp-meal-missing" placeholder="Ex: Maçã, filé de frango, queijo (separe por vírgula)" />
+        <p class="hint" style="margin-top:4px;">Os itens digitados acima vão direto para a Lista de Compras sem duplicar.</p>
+      `, () => {
+        const lanche = document.getElementById('inp-meal-lanche').value.trim();
+        const almoco = document.getElementById('inp-meal-almoco').value.trim();
+        const jantar = document.getElementById('inp-meal-jantar').value.trim();
+        const missingRaw = document.getElementById('inp-meal-missing').value.trim();
+
+        appState.cardapioSemanal = normalizeCardapioSemanal(appState.cardapioSemanal);
+        appState.cardapioSemanal[dayKey] = { lanche, almoco, jantar };
+
+        if (missingRaw) {
+          const res = addIngredientsListToMercado(missingRaw);
+          saveState(['cardapioSemanal', 'mercado', 'mercadoCatalogo']);
+          showToast(`Cardápio salvo! ${res.added} ${res.added === 1 ? 'item enviado' : 'itens enviados'} p/ Compras${res.skipped > 0 ? ` (${res.skipped} já na lista)` : ''}.`);
+        } else {
+          saveState(['cardapioSemanal']);
+          showToast(`Cardápio de ${dayMeta.nome} atualizado!`);
+        }
+      });
+    }
+
+    function clearCardapioSemana() {
+      openConfirmSheet('Limpar Cardápio da Semana', 'Deseja limpar todas as refeições de Segunda a Domingo para planejar uma nova semana?', () => {
+        appState.cardapioSemanal = normalizeCardapioSemanal({});
+        saveState(['cardapioSemanal']);
+        showToast('Cardápio da semana limpo!');
+      }, 'Limpar Semana', true);
+    }
+
+    function copyCardapioWhatsApp() {
+      const cardapio = normalizeCardapioSemanal(appState.cardapioSemanal);
+      const lines = ['🍽️ *Cardápio da Semana · Família Alves*', ''];
+      CARDAPIO_DIAS.forEach(d => {
+        const c = cardapio[d.key] || {};
+        lines.push(`*${d.nome}*`);
+        lines.push(`• 🎒 Lanche: ${c.lanche || '-'}`);
+        lines.push(`• ☀️ Almoço: ${c.almoco || '-'}`);
+        lines.push(`• 🌙 Jantar: ${c.jantar || '-'}`);
+        lines.push('');
+      });
+      const txt = lines.join('
+').trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => {
+          showToast('📋 Cardápio copiado para o WhatsApp!');
+        }).catch(() => {
+          openSheet('📋 Copiar Cardápio', `<textarea rows="10" style="width:100%; font-size:13px;">${escapeHTML(txt)}</textarea>`, null, 'Fechar');
+        });
+      } else {
+        openSheet('📋 Copiar Cardápio', `<textarea rows="10" style="width:100%; font-size:13px;">${escapeHTML(txt)}</textarea>`, null, 'Fechar');
+      }
+    }
+
+    function renderCardapioSemanal() {
+      const container = document.getElementById('cardapio-semana-list');
+      if (!container) return;
+      const cardapio = normalizeCardapioSemanal(appState.cardapioSemanal);
+      const todayDow = parseISOToLocalDate(getTodayISO()).getDay();
+
+      container.innerHTML = CARDAPIO_DIAS.map(d => {
+        const c = cardapio[d.key] || { lanche: '', almoco: '', jantar: '' };
+        const isToday = d.dow === todayDow;
+        return `
+          <div class="meal-day-card ${isToday ? 'today' : ''}" onclick="openModalEditarCardapioDia('${d.key}')" style="cursor:pointer;">
+            <div class="meal-day-head">
+              <strong>${escapeHTML(d.nome)} ${isToday ? '<span class="valor-pill" style="background:var(--primary); color:#fff;">Hoje</span>' : ''}</strong>
+              <span class="act-icon" title="Editar dia">✏️</span>
+            </div>
+            <div class="meal-slot-row">
+              <span class="meal-slot-label">🎒 Lanche da Escola:</span>
+              <span class="meal-slot-val ${c.lanche ? '' : 'empty'}">${escapeHTML(c.lanche || 'Toque para definir')}</span>
+            </div>
+            <div class="meal-slot-row">
+              <span class="meal-slot-label">☀️ Almoço:</span>
+              <span class="meal-slot-val ${c.almoco ? '' : 'empty'}">${escapeHTML(c.almoco || 'Toque para definir')}</span>
+            </div>
+            <div class="meal-slot-row">
+              <span class="meal-slot-label">🌙 Jantar:</span>
+              <span class="meal-slot-val ${c.jantar ? '' : 'empty'}">${escapeHTML(c.jantar || 'Toque para definir')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function markCatalogoItemAsTem(nomeItem) {
+      const clean = String(nomeItem || '').toLowerCase().trim();
+      if (!clean || !Array.isArray(appState.mercadoCatalogo)) return;
+      const found = appState.mercadoCatalogo.find(c => (c.nome || '').toLowerCase().trim() === clean);
+      if (found) {
+        found.estoqueStatus = 'tem';
+      }
+    }
+
+    function setDespensaFilter(statusFilter) {
+      selectedDespensaFilter = statusFilter;
+      renderDespensa();
+    }
+
+    function setDespensaSearch(q) {
+      despensaSearchQuery = q || '';
+      renderDespensa();
+    }
+
+    function setDespensaItemStatus(nomeItem, newStatus) {
+      const catalog = appState.mercadoCatalogo || [];
+      const item = catalog.find(c => (c.nome || '').toLowerCase().trim() === String(nomeItem || '').toLowerCase().trim());
+      if (!item) return;
+
+      item.estoqueStatus = newStatus;
+
+      if (newStatus === 'acabando' || newStatus === 'acabou') {
+        if (!Array.isArray(appState.mercado)) appState.mercado = [];
+        const alreadyInMercado = appState.mercado.some(
+          m => !m.done && (m.item || '').toLowerCase().trim() === item.nome.toLowerCase().trim()
+        );
+        if (!alreadyInMercado) {
+          const unit = Number(item.ultimoPreco) || 0;
+          appState.mercado.push({
+            id: Date.now(),
+            item: item.nome,
+            qtd: 1,
+            unidade: item.unidade || 'un',
+            precoUnit: unit,
+            valor: unit > 0 ? formatCurrencyBR(unit) : '',
+            categoria: item.categoria || inferMercadoCategoria(item.nome),
+            loja: 'Supermercado',
+            done: false
+          });
+          saveState(['mercadoCatalogo', 'mercado']);
+          const badge = newStatus === 'acabou' ? '🔴 Acabou' : '🟡 Acabando';
+          showToast(`${badge}: "${item.nome}" enviado para Compras!`);
+          return;
+        } else {
+          saveState(['mercadoCatalogo']);
+          showToast(`Status atualizado! "${item.nome}" já está na Lista de Compras.`);
+          return;
+        }
+      }
+
+      saveState(['mercadoCatalogo']);
+      showToast(`🟢 "${item.nome}" marcado como Tem em casa.`);
+    }
+
+    function syncAllDespensaToMercado() {
+      const catalog = appState.mercadoCatalogo || [];
+      const emFalta = catalog.filter(c => c.estoqueStatus === 'acabando' || c.estoqueStatus === 'acabou');
+      if (!emFalta.length) {
+        showToast('Nenhum item marcado como 🟡 Acabando ou 🔴 Acabou na despensa.');
+        return;
+      }
+      if (!Array.isArray(appState.mercado)) appState.mercado = [];
+      let added = 0;
+      emFalta.forEach((c, idx) => {
+        const exists = appState.mercado.some(
+          m => !m.done && (m.item || '').toLowerCase().trim() === c.nome.toLowerCase().trim()
+        );
+        if (!exists) {
+          const unit = Number(c.ultimoPreco) || 0;
+          appState.mercado.push({
+            id: Date.now() + idx,
+            item: c.nome,
+            qtd: 1,
+            unidade: c.unidade || 'un',
+            precoUnit: unit,
+            valor: unit > 0 ? formatCurrencyBR(unit) : '',
+            categoria: c.categoria || inferMercadoCategoria(c.nome),
+            loja: 'Supermercado',
+            done: false
+          });
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveState(['mercado']);
+        showToast(`📥 ${added} ${added === 1 ? 'item enviado' : 'itens enviados'} para Lista de Compras!`);
+      } else {
+        showToast('Todos os itens em falta já estão na Lista de Compras!');
+      }
+    }
+
+    function openModalNovoItemDespensa() {
+      openSheet('Novo Item na Despensa 🥫', `
+        <label>Nome do Produto</label>
+        <input type="text" id="inp-despensa-nome" placeholder="Ex: Leite condensado, Azeite, Papel toalha..." oninput="const c=document.getElementById('inp-despensa-cat'); if(c && !c.dataset.manual) c.value=inferMercadoCategoria(this.value);" />
+        <label>Seção</label>
+        <select id="inp-despensa-cat" onchange="this.dataset.manual='1'">
+          ${MERCADO_SECOES.map(s => `<option value="${escapeHTML(s.nome)}">${s.emoji} ${escapeHTML(s.nome)}</option>`).join('')}
+        </select>
+        <label>Estado Atual na Despensa</label>
+        <div class="chip-group">
+          <button type="button" class="chip-opt selected" data-val="tem" onclick="selectChip(this, 'inp-despensa-status')">🟢 Tem</button>
+          <button type="button" class="chip-opt" data-val="acabando" onclick="selectChip(this, 'inp-despensa-status')">🟡 Acabando</button>
+          <button type="button" class="chip-opt penalty" data-val="acabou" onclick="selectChip(this, 'inp-despensa-status')">🔴 Acabou</button>
+        </div>
+        <input type="hidden" id="inp-despensa-status" value="tem" />
+      `, () => {
+        const nome = document.getElementById('inp-despensa-nome').value.trim();
+        const categoria = document.getElementById('inp-despensa-cat').value || inferMercadoCategoria(nome);
+        const status = document.getElementById('inp-despensa-status').value || 'tem';
+        if (!nome) { showSheetError('Informe o nome do produto.'); return false; }
+
+        upsertMercadoCatalogoItem(nome, categoria, 'un', 0, false);
+        setDespensaItemStatus(nome, status);
+      });
+    }
+
+    function renderDespensa() {
+      const toolbarEl = document.getElementById('despensa-toolbar');
+      const listEl = document.getElementById('despensa-list');
+      if (!toolbarEl || !listEl) return;
+
+      const catalog = appState.mercadoCatalogo || [];
+      const countTem = catalog.filter(c => (c.estoqueStatus || 'tem') === 'tem').length;
+      const countAcabando = catalog.filter(c => c.estoqueStatus === 'acabando').length;
+      const countAcabou = catalog.filter(c => c.estoqueStatus === 'acabou').length;
+
+      toolbarEl.innerHTML = `
+        <input type="text" value="${escapeHTML(despensaSearchQuery)}" placeholder="🔍 Buscar na despensa (ex: arroz, leite, sabão...)" oninput="setDespensaSearch(this.value)" style="width:100%; padding:10px 12px; border:1.5px solid var(--border); border-radius:13px; font-size:13px; background:var(--bg-adult); color:var(--text-main); margin-bottom:8px;" />
+        <div class="mercado-toolbar" style="margin-bottom:8px;">
+          <button type="button" class="mercado-loja-pill ${selectedDespensaFilter === 'Todos' ? 'active' : ''}" onclick="setDespensaFilter('Todos')">Todos (${catalog.length})</button>
+          <button type="button" class="mercado-loja-pill ${selectedDespensaFilter === 'acabou' ? 'active' : ''}" onclick="setDespensaFilter('acabou')">🔴 Acabou (${countAcabou})</button>
+          <button type="button" class="mercado-loja-pill ${selectedDespensaFilter === 'acabando' ? 'active' : ''}" onclick="setDespensaFilter('acabando')">🟡 Acabando (${countAcabando})</button>
+          <button type="button" class="mercado-loja-pill ${selectedDespensaFilter === 'tem' ? 'active' : ''}" onclick="setDespensaFilter('tem')">🟢 Tem (${countTem})</button>
+        </div>
+      `;
+
+      const q = despensaSearchQuery.trim().toLowerCase();
+      const activeMercadoNames = new Set(
+        (appState.mercado || []).filter(m => !m.done).map(m => (m.item || '').toLowerCase().trim())
+      );
+
+      const priorityOrder = { acabou: 1, acabando: 2, tem: 3 };
+      const filtered = catalog
+        .filter(c => {
+          const st = c.estoqueStatus || 'tem';
+          const matchStatus = selectedDespensaFilter === 'Todos' || st === selectedDespensaFilter;
+          const matchQuery = !q || (c.nome || '').toLowerCase().includes(q) || (c.categoria || '').toLowerCase().includes(q);
+          return matchStatus && matchQuery;
+        })
+        .sort((a, b) => {
+          const pa = priorityOrder[a.estoqueStatus || 'tem'] || 3;
+          const pb = priorityOrder[b.estoqueStatus || 'tem'] || 3;
+          if (pa !== pb) return pa - pb;
+          return (a.nome || '').localeCompare(b.nome || '');
+        });
+
+      listEl.innerHTML = filtered.length
+        ? filtered.slice(0, 60).map(c => {
+            const st = c.estoqueStatus || 'tem';
+            const inCart = activeMercadoNames.has((c.nome || '').toLowerCase().trim());
+            const emoji = getMercadoSecaoEmoji(c.categoria);
+            return `
+              <div class="pantry-row">
+                <div style="flex:1; min-width:0;">
+                  <strong style="font-size:13.5px; display:block;">${escapeHTML(c.nome)}</strong>
+                  <small style="font-size:11px; color:var(--text-muted);">
+                    ${emoji} ${escapeHTML(c.categoria || 'Mercearia')}
+                    ${inCart ? '<span class="valor-pill" style="background:var(--primary-soft); color:var(--primary-dark);">🛒 Na lista</span>' : ''}
+                  </small>
+                </div>
+                <div class="pantry-state-group">
+                  <button type="button" class="pantry-state-btn ${st === 'tem' ? 'active-tem' : ''}" onclick="setDespensaItemStatus('${escapeJSArg(c.nome)}', 'tem')" title="Tem em casa">🟢 Tem</button>
+                  <button type="button" class="pantry-state-btn ${st === 'acabando' ? 'active-acabando' : ''}" onclick="setDespensaItemStatus('${escapeJSArg(c.nome)}', 'acabando')" title="Acabando (envia p/ Compras)">🟡 Acabando</button>
+                  <button type="button" class="pantry-state-btn ${st === 'acabou' ? 'active-acabou' : ''}" onclick="setDespensaItemStatus('${escapeJSArg(c.nome)}', 'acabou')" title="Acabou (envia p/ Compras)">🔴 Acabou</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="hint" style="margin:4px 0;">Nenhum item encontrado na despensa com este filtro.</p>';
+    }
+
+    // ============================================================================
+    // 15E. 🔐 COFRE DE DOCUMENTOS IMPORTANTES + ESPELHO SAÚDE & APOIO
+    // ============================================================================
+    function setDocumentosFilter(pessoa) {
+      selectedDocumentosFilter = pessoa;
+      renderDocumentosVault();
+    }
+
+    async function copyDocumentNumber(docId) {
+      const doc = (appState.documentos || []).find(d => d.id === docId);
+      if (!doc || !doc.numero) {
+        showToast('Este documento ainda não tem número cadastrado.', true);
+        return;
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(doc.numero);
+        }
+        showToast(`📋 Número de "${doc.titulo}" copiado!`);
+      } catch (e) {
+        showToast('Não foi possível copiar automaticamente.', true);
+      }
+    }
+
+    function openModalDocumento(editId = null) {
+      const doc = editId ? (appState.documentos || []).find(d => d.id === editId) : null;
+      const defaultPessoa = doc ? (doc.pessoa || 'Duda') : (selectedDocumentosFilter !== 'Todos' ? selectedDocumentosFilter : 'Duda');
+      const defaultEssencial = doc ? (doc.essencialDuda ? 'sim' : 'nao') : (defaultPessoa === 'Duda' ? 'sim' : 'nao');
+
+      openSheet(doc ? 'Editar Documento ✏️' : 'Novo Documento no Cofre 🔐', `
+        <label>Pessoa / Categoria</label>
+        ${renderIntegrantesChips(defaultPessoa, 'inp-doc-pessoa')}
+
+        <label>Nome do Documento</label>
+        <input type="text" id="inp-doc-titulo" value="${escapeHTML(doc ? doc.titulo : '')}" placeholder="Ex: Carteirinha Plano, Cartão SUS, CPF, RG, Apólice..." />
+
+        <label>Número / Código</label>
+        <input type="text" id="inp-doc-numero" value="${escapeHTML(doc ? (doc.numero || '') : '')}" placeholder="Ex: 0045.8899.12 ou 123.456.789-00" />
+
+        <label>Validade / Informação Extra (opcional)</label>
+        <input type="text" id="inp-doc-validade" value="${escapeHTML(doc ? (doc.validade || '') : '')}" placeholder="Ex: Val. 12/2028 · Órgão Emissor SSP" />
+
+        <label>Link do Anexo / PDF / Drive (opcional)</label>
+        <input type="url" id="inp-doc-link" value="${escapeHTML(doc ? (doc.linkAnexo || '') : '')}" placeholder="https://drive.google.com/..." />
+
+        <label>Espelhar na Ficha de Saúde & Rede de Apoio (Duda)?</label>
+        <div class="chip-group">
+          <button type="button" class="chip-opt ${defaultEssencial === 'sim' ? 'selected' : ''}" data-val="sim" onclick="selectChip(this, 'inp-doc-essencial')">🩺 Sim · Exibir na Saúde e Apoio</button>
+          <button type="button" class="chip-opt ${defaultEssencial === 'nao' ? 'selected' : ''}" data-val="nao" onclick="selectChip(this, 'inp-doc-essencial')">🔒 Não · Apenas no Cofre</button>
+        </div>
+        <input type="hidden" id="inp-doc-essencial" value="${defaultEssencial}" />
+      `, () => {
+        const pessoa = document.getElementById('inp-doc-pessoa').value || 'Duda';
+        const titulo = document.getElementById('inp-doc-titulo').value.trim();
+        const numero = document.getElementById('inp-doc-numero').value.trim();
+        const validade = document.getElementById('inp-doc-validade').value.trim();
+        const linkAnexo = document.getElementById('inp-doc-link').value.trim();
+        const essencialDuda = document.getElementById('inp-doc-essencial').value === 'sim';
+
+        if (!titulo) { showSheetError('Informe o nome do documento.'); return false; }
+
+        if (!Array.isArray(appState.documentos)) appState.documentos = [];
+        if (doc) {
+          doc.pessoa = pessoa;
+          doc.titulo = titulo;
+          doc.numero = numero;
+          doc.validade = validade;
+          doc.linkAnexo = linkAnexo;
+          doc.essencialDuda = essencialDuda;
+        } else {
+          appState.documentos.unshift({
+            id: Date.now(),
+            pessoa,
+            titulo,
+            numero,
+            validade,
+            linkAnexo,
+            observacao: '',
+            essencialDuda
+          });
+        }
+        saveState(['documentos']);
+        showToast(doc ? 'Documento atualizado!' : 'Documento salvo no cofre!');
+      });
+    }
+
+    function deleteDocumento(id) {
+      openConfirmSheet('Excluir Documento', 'Remover este documento do cofre?', () => {
+        appState.documentos = (appState.documentos || []).filter(d => d.id !== id);
+        saveState(['documentos']);
+        showToast('Documento removido.');
+      }, 'Excluir', true);
+    }
+
+    function renderDocumentosVault() {
+      const pillsEl = document.getElementById('documentos-filter-pills');
+      const listEl = document.getElementById('documentos-vault-list');
+      if (!pillsEl || !listEl) return;
+
+      const integrantes = appState.integrantes || DEFAULT_INTEGRANTES;
+      const filterOptions = ['Todos', 'Duda', 'Paulo', 'Isabela', 'Família', ...integrantes.filter(i => !['Duda', 'Paulo', 'Isabela', 'Família'].includes(i.nome)).map(i => i.nome)];
+      const memberMeta = buildMemberMetaCache();
+
+      pillsEl.innerHTML = filterOptions.map(p => {
+        const meta = memberMeta[p];
+        const label = p === 'Todos' ? 'Todos' : `${meta ? meta.emoji + ' ' : ''}${p}`;
+        return `<button type="button" class="pill ${selectedDocumentosFilter === p ? 'active' : ''}" onclick="setDocumentosFilter('${escapeJSArg(p)}')">${escapeHTML(label)}</button>`;
+      }).join('');
+
+      const docs = (appState.documentos || []).filter(d =>
+        selectedDocumentosFilter === 'Todos' || (d.pessoa || 'Família') === selectedDocumentosFilter
+      );
+
+      listEl.innerHTML = docs.length
+        ? docs.map(d => {
+            const p = d.pessoa || 'Família';
+            const meta = memberMeta[p] || { emoji: '📄', cor: '#4A7C59' };
+            const hasSafeUrl = d.linkAnexo && /^https?:\/\//i.test(d.linkAnexo.trim());
+            return `
+              <div class="doc-vault-card">
+                <div class="doc-vault-top">
+                  <div>
+                    <span class="agenda-tag" style="background:${escapeHTML(meta.cor)}1A; color:${escapeHTML(meta.cor)};">${escapeHTML(meta.emoji)} ${escapeHTML(p)}</span>
+                    <strong>${escapeHTML(d.titulo)}</strong>
+                    ${d.essencialDuda ? '<span class="valor-pill" style="background:var(--primary-soft); color:var(--primary-dark);">🩺 Saúde/Apoio</span>' : ''}
+                  </div>
+                  <span class="item-actions-inline">
+                    <span class="act-icon" title="Editar" onclick="openModalDocumento(${d.id})">✏️</span>
+                    <span class="act-icon" title="Excluir" onclick="deleteDocumento(${d.id})">🗑️</span>
+                  </span>
+                </div>
+                ${d.numero ? `
+                  <div class="doc-number-box">
+                    <span style="letter-spacing:0.4px; word-break:break-all;">${escapeHTML(d.numero)}</span>
+                    <button type="button" class="btn-mini" onclick="copyDocumentNumber(${d.id})">📋 Copiar</button>
+                  </div>
+                ` : '<p class="hint" style="margin:6px 0 0;">Sem número cadastrado (toque em ✏️ para preencher).</p>'}
+                ${d.validade || hasSafeUrl ? `
+                  <div class="doc-actions-bar">
+                    ${d.validade ? `<span style="font-size:11.5px; color:var(--text-muted); font-weight:700;">ℹ️ ${escapeHTML(d.validade)}</span>` : ''}
+                    ${hasSafeUrl ? `<a href="${escapeHTML(d.linkAnexo.trim())}" target="_blank" rel="noopener noreferrer" class="btn-doc-link">📎 Abrir Anexo ↗</a>` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')
+        : '<p class="hint" style="margin:0;">Nenhum documento cadastrado neste filtro. Toque em "+ Documento".</p>';
+    }
+
+    function renderDudaEssentialDocsMirrorHTML() {
+      const essentials = (appState.documentos || []).filter(d => d.essencialDuda || d.pessoa === 'Duda');
+      if (!essentials.length) return '';
+      return `
+        <div class="docs-mirror-box">
+          <span class="sub-title" style="margin-bottom:4px; display:block;">🔐 Documentos Essenciais da Duda</span>
+          ${essentials.map(d => {
+            const hasSafeUrl = d.linkAnexo && /^https?:\/\//i.test(d.linkAnexo.trim());
+            return `
+              <div class="doc-mirror-row">
+                <div style="flex:1; min-width:0;">
+                  <strong style="display:block; font-size:12.5px;">${escapeHTML(d.titulo)}</strong>
+                  <span style="font-size:12px; color:var(--text-muted); word-break:break-all;">${escapeHTML(d.numero || 'Número não informado')}${d.validade ? ` · ${escapeHTML(d.validade)}` : ''}</span>
+                </div>
+                <div class="item-actions-inline">
+                  ${d.numero ? `<button type="button" class="btn-mini" onclick="copyDocumentNumber(${d.id})">📋 Copiar</button>` : ''}
+                  ${hasSafeUrl ? `<a href="${escapeHTML(d.linkAnexo.trim())}" target="_blank" rel="noopener noreferrer" class="btn-doc-link">📎 Anexo</a>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // ============================================================================
+    // 15F. 📋 CHECK-IN DIÁRIO DO CUIDADOR (REDE DE APOIO <-> ABA HOJE)
+    // ============================================================================
+    function selectCheckinAuthorPreset(el, name) {
+      const group = el.parentElement;
+      group.querySelectorAll('.chip-opt').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      const inp = document.getElementById('inp-ci-cuidador');
+      if (inp) inp.value = name;
+    }
+
+    function toggleCheckinOptionChip(el, hiddenInputId) {
+      const group = el.parentElement;
+      const wasSelected = el.classList.contains('selected');
+      group.querySelectorAll('.chip-opt').forEach(c => c.classList.remove('selected'));
+      if (!wasSelected) {
+        el.classList.add('selected');
+        document.getElementById(hiddenInputId).value = el.dataset.val;
+      } else {
+        document.getElementById(hiddenInputId).value = '';
+      }
+    }
+
+    function openModalCheckinApoio(customDateISO = null) {
+      const targetDate = customDateISO || apoioSelectedDateISO || getTodayISO();
+      const existing = (appState.checkinsApoio && appState.checkinsApoio[targetDate]) || {};
+      const savedCaregiver = localStorage.getItem('familia_alves_caregiver_name') || '';
+      const defaultCuidador = existing.cuidador || savedCaregiver || '';
+
+      const humorOpts = ['😄 Ótimo', '🙂 Tranquila', '😴 Cansada', '🥺 Manhosa'];
+      const alimOpts = ['😋 Comeu tudo', '👍 Comeu bem', '🤏 Comeu pouco', '❌ Recusou'];
+      const sonoOpts = ['💤 Dormiu bem', '🛏️ Soneca feita', '👀 Sem soneca'];
+      const aguaOpts = ['💧 Hidratada + 🛁 Banho ok', '💧 Boa hidratação', '🛁 Banho tomado', '⚠️ Pouca água'];
+
+      openSheet(`📋 Check-in da Duda · ${formatShortBR(targetDate)}`, `
+        <p class="hint" style="margin-top:0;">Atualize ao longo do dia. O resumo aparece automaticamente na aba <strong>Hoje</strong> dos pais.</p>
+
+        <label>Quem está cuidando / registrando?</label>
+        <div class="chip-group" style="margin-bottom:8px;">
+          ${['Vovó', 'Vovô', 'Babá', 'Tia'].map(role => `
+            <button type="button" class="chip-opt ${defaultCuidador === role ? 'selected' : ''}" onclick="selectCheckinAuthorPreset(this, '${role}')">👵 ${role}</button>
+          `).join('')}
+        </div>
+        <input type="text" id="inp-ci-cuidador" value="${escapeHTML(defaultCuidador)}" placeholder="Nome ou parentesco (ex: Vovó Maria, Babá Ana)..." />
+
+        <label>😊 Humor</label>
+        <div class="chip-group">
+          ${humorOpts.map(opt => `
+            <button type="button" class="chip-opt ${existing.humor === opt ? 'selected' : ''}" data-val="${escapeHTML(opt)}" onclick="toggleCheckinOptionChip(this, 'inp-ci-humor')">${escapeHTML(opt)}</button>
+          `).join('')}
+        </div>
+        <input type="hidden" id="inp-ci-humor" value="${escapeHTML(existing.humor || '')}" />
+
+        <label>🍽️ Alimentação</label>
+        <div class="chip-group">
+          ${alimOpts.map(opt => `
+            <button type="button" class="chip-opt ${existing.alimentacao === opt ? 'selected' : ''}" data-val="${escapeHTML(opt)}" onclick="toggleCheckinOptionChip(this, 'inp-ci-alim')">${escapeHTML(opt)}</button>
+          `).join('')}
+        </div>
+        <input type="hidden" id="inp-ci-alim" value="${escapeHTML(existing.alimentacao || '')}" />
+
+        <label>😴 Sono / Soneca</label>
+        <div class="chip-group">
+          ${sonoOpts.map(opt => `
+            <button type="button" class="chip-opt ${existing.sono === opt ? 'selected' : ''}" data-val="${escapeHTML(opt)}" onclick="toggleCheckinOptionChip(this, 'inp-ci-sono')">${escapeHTML(opt)}</button>
+          `).join('')}
+        </div>
+        <input type="hidden" id="inp-ci-sono" value="${escapeHTML(existing.sono || '')}" />
+
+        <label>💧 Água & Banho</label>
+        <div class="chip-group">
+          ${aguaOpts.map(opt => `
+            <button type="button" class="chip-opt ${existing.aguaBanho === opt ? 'selected' : ''}" data-val="${escapeHTML(opt)}" onclick="toggleCheckinOptionChip(this, 'inp-ci-agua')">${escapeHTML(opt)}</button>
+          `).join('')}
+        </div>
+        <input type="hidden" id="inp-ci-agua" value="${escapeHTML(existing.aguaBanho || '')}" />
+
+        <label>📝 Observações do Dia (opcional)</label>
+        <textarea id="inp-ci-obs" rows="3" placeholder="Ex: Almoçou bem, dormiu das 13h30 às 15h e bebeu bastante água...">${escapeHTML(existing.observacao || '')}</textarea>
+      `, () => {
+        const cuidador = document.getElementById('inp-ci-cuidador').value.trim();
+        const humor = document.getElementById('inp-ci-humor').value.trim();
+        const alimentacao = document.getElementById('inp-ci-alim').value.trim();
+        const sono = document.getElementById('inp-ci-sono').value.trim();
+        const aguaBanho = document.getElementById('inp-ci-agua').value.trim();
+        const observacao = document.getElementById('inp-ci-obs').value.trim();
+
+        if (!cuidador) { showSheetError('Informe quem está registrando o check-in.'); return false; }
+        if (!humor && !alimentacao && !sono && !aguaBanho && !observacao) {
+          showSheetError('Marque pelo menos um item (humor, alimentação, sono, água/banho) ou escreva uma observação.');
+          return false;
+        }
+
+        localStorage.setItem('familia_alves_caregiver_name', cuidador);
+        const now = new Date();
+        const atualizadoEm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        if (!appState.checkinsApoio || typeof appState.checkinsApoio !== 'object') {
+          appState.checkinsApoio = {};
+        }
+        appState.checkinsApoio[targetDate] = {
+          date: targetDate,
+          cuidador,
+          atualizadoEm,
+          humor,
+          alimentacao,
+          sono,
+          aguaBanho,
+          observacao
+        };
+        saveState(['checkinsApoio']);
+        showToast('📋 Check-in salvo e enviado para a aba Hoje dos pais!');
+      });
+    }
+
+    function renderCheckinSummaryContentHTML(checkin) {
+      if (!checkin) return '';
+      const pills = [checkin.humor, checkin.alimentacao, checkin.sono, checkin.aguaBanho]
+        .filter(Boolean)
+        .map(val => `<span class="checkin-badge">${escapeHTML(val)}</span>`)
+        .join('');
+
+      return `
+        <div style="font-size:12px; color:var(--text-muted); font-weight:700;">
+          Por <strong>${escapeHTML(checkin.cuidador || 'Rede de Apoio')}</strong>${checkin.atualizadoEm ? ` · atualizado às ${escapeHTML(checkin.atualizadoEm)}` : ''}
+        </div>
+        ${pills ? `<div class="checkin-pills-grid">${pills}</div>` : ''}
+        ${checkin.observacao ? `<div class="checkin-obs-box">📝 ${escapeHTML(checkin.observacao)}</div>` : ''}
+      `;
+    }
+
     // ============================================================================
     // 16. RENDERIZAÇÃO UNIFICADA DA INTERFACE
     // ============================================================================
     function renderAll() {
       renderHoje();
       renderAgendaFilterPills();
+      renderFamiliaSubnav();
       renderCalendar();
       renderAgenda();
+      renderCasalMissoes();
+      renderCardapioSemanal();
+      renderDespensa();
       renderMercado();
       renderDespesas();
+      renderDocumentosVault();
       renderFamiliaAbastecimento();
       renderSaude();
       renderApoio();
@@ -5744,6 +7241,24 @@
             </div>
           `).join('')
         : '<p class="hint" style="margin:2px 0;">Nenhuma pendência aberta na casa.</p>';
+
+      const checkinHojeBox = document.getElementById('hoje-checkin-apoio-box');
+      if (checkinHojeBox) {
+        const ci = appState.checkinsApoio && appState.checkinsApoio[hojeSelectedDateISO];
+        if (ci) {
+          checkinHojeBox.innerHTML = `
+            <div class="card">
+              <div class="card-header" style="margin-bottom:8px;">
+                <h2>📋 Check-in da Duda · Rede de Apoio</h2>
+                <button type="button" class="btn-mini" onclick="openModalCheckinApoio('${hojeSelectedDateISO}')">✏️ Editar</button>
+              </div>
+              ${renderCheckinSummaryContentHTML(ci)}
+            </div>
+          `;
+        } else {
+          checkinHojeBox.innerHTML = '';
+        }
+      }
 
       document.getElementById('mural-card-title').textContent = isToday ? '📌 Mural de Hoje' : `📌 Mural · ${formatShortBR(hojeSelectedDateISO)}`;
       const muralDoDia = appState.mural.filter(m => !m.date || m.date === hojeSelectedDateISO);
@@ -6128,6 +7643,7 @@
         <p><strong>⚠️ Alergias:</strong> ${escapeHTML(s.ficha.alergias)}</p>
         <p><strong>Pediatra:</strong> ${escapeHTML(s.ficha.pediatra)}</p>
         <p><strong>Plano / Cart.:</strong> ${escapeHTML(s.ficha.plano)}</p>
+        ${renderDudaEssentialDocsMirrorHTML()}
       `;
 
       const vacinas = s.vacinas || [];
@@ -6257,11 +7773,28 @@
           }).join('')
         : '<p class="hint" style="margin:0;">Nenhum remédio ativo hoje.</p>';
 
+      const apoioCheckinTitle = document.getElementById('apoio-checkin-title');
+      const btnApoioCheckin = document.getElementById('btn-apoio-checkin');
+      const apoioCheckinBox = document.getElementById('apoio-checkin-box');
+      if (apoioCheckinBox) {
+        const ci = appState.checkinsApoio && appState.checkinsApoio[iso];
+        if (apoioCheckinTitle) {
+          apoioCheckinTitle.textContent = isToday ? '📋 Check-in Diário da Duda' : `📋 Check-in · ${formatShortBR(iso)}`;
+        }
+        if (btnApoioCheckin) {
+          btnApoioCheckin.textContent = ci ? '✏️ Atualizar' : '+ Registrar';
+        }
+        apoioCheckinBox.innerHTML = ci
+          ? renderCheckinSummaryContentHTML(ci)
+          : '<p class="hint" style="margin:0;">Registre rapidamente alimentação, sono/soneca, humor, água/banho e observações do dia para os pais acompanharem.</p>';
+      }
+
       document.getElementById('apoio-ficha-box').innerHTML = `
         <p><strong>⚠️ Alergias:</strong> ${escapeHTML(s.ficha.alergias)}</p>
         <p><strong>Tipo Sanguíneo:</strong> ${escapeHTML(s.ficha.tipoSanguineo)}</p>
         <p><strong>Pediatra:</strong> ${escapeHTML(s.ficha.pediatra)}</p>
         <p><strong>Plano / Cart.:</strong> ${escapeHTML(s.ficha.plano)}</p>
+        ${renderDudaEssentialDocsMirrorHTML()}
       `;
 
       const apoioMuralTitle = document.getElementById('apoio-mural-title');
