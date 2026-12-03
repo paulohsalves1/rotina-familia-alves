@@ -22,17 +22,29 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Preparar pasta web e instalar Capacitor
+      - name: Preparar pasta web, ícones e instalar Capacitor
         run: |
-          mkdir -p www
+          mkdir -p www assets
           cp index.html manifest.json sw.js www/ 2>/dev/null || true
           cp icon-*.png www/ 2>/dev/null || true
+          cp icon-512.png assets/icon-only.png
+          cp icon-512.png assets/icon-foreground.png
           npm install
 
-      - name: Gerar projeto Android e sincronizar
+      - name: Gerar projeto Android e aplicar ícone oficial
         run: |
           npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#2A7B76'
           npx cap sync android
+
+      - name: Injetar google-services.json e permissão de notificações
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          fi
+          sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />|' android/app/src/main/AndroidManifest.xml
 
       - name: Compilar APK (Debug)
         run: |
