@@ -83,8 +83,9 @@ const DEFAULT_ABASTECIMENTO = {
   registros: []
 };
 
-function getInitialTodayISO() {
+function getInitialTodayISO(offsetDays = 0) {
   const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
@@ -231,7 +232,7 @@ const defaultState = {
     },
     vacinas: [
       { id: 1, nome: "Influenza (Gripe) 2026", data: initialTodayISO, status: "tomada" },
-      { id: 2, nome: "Reforço DTP / Poliomielite", data: initialTodayISO, status: "proxima" }
+      { id: 2, nome: "Reforço DTP / Poliomielite", data: getInitialTodayISO(45), status: "proxima" }
     ]
   },
   estrelasTotais: 6,
