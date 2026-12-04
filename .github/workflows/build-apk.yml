@@ -26,6 +26,7 @@ jobs:
         run: |
           mkdir -p www
           cp index.html manifest.json sw.js www/ 2>/dev/null || true
+          cp -r css js www/
           cp icon-*.png www/ 2>/dev/null || true
           npm install --legacy-peer-deps
 
