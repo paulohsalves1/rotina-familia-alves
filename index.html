@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.64 - 03/12/2026 16:14
+  - Versão atual: V3.65 - 04/12/2026 09:00
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -42,7 +42,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.64 - 03/12/2026 16:14</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.65 - 04/12/2026 09:00</div>
     </div>
   </div>
 
@@ -585,6 +585,7 @@
 
   <!-- Configurações, constantes e estado inicial (js/config.js) -->
   <script src="js/config.js"></script>
+  <script src="js/lembretes.js"></script>
 
   <script>
     // ============================================================================
@@ -610,6 +611,7 @@
       apoioMural: true,
       paisMural: true,
       saudeDoseRegistrada: true,
+      remedioAtrasado: true,
       despesaNova: true,
       agendaNovoCompromisso: true,
       casalMissaoConcluida: true,
@@ -625,6 +627,7 @@
       { key: 'apoioMural', label: '👵 Recado da Rede de Apoio no mural', desc: 'Avisa os pais quando a Rede de Apoio deixa um aviso no mural.', target: 'Pais' },
       { key: 'paisMural', label: '📌 Novo recado dos pais no mural', desc: 'Avisa a Rede de Apoio e o outro responsável sobre avisos no mural.', target: 'Todos' },
       { key: 'saudeDoseRegistrada', label: '💊 Dose de remédio registrada', desc: 'Avisa o outro responsável sempre que um medicamento é administrado.', target: 'Pais & Apoio' },
+      { key: 'remedioAtrasado', label: '⏰ Dose de remédio atrasada', desc: 'Avisa Pais e Rede de Apoio se uma dose passou 20 min do horário e ninguém registrou.', target: 'Pais & Apoio' },
       { key: 'despesaNova', label: '💸 Nova despesa compartilhada', desc: 'Avisa o parceiro(a) quando uma despesa é lançada na aba Família.', target: 'Casal' },
       { key: 'agendaNovoCompromisso', label: '📅 Novo compromisso na agenda', desc: 'Avisa quando um compromisso é criado na agenda da família.', target: 'Todos' },
       { key: 'casalMissaoConcluida', label: '🏆 Missão do casal concluída', desc: 'Avisa o parceiro(a) quando alguém conclui uma tarefa e pontua no placar.', target: 'Casal' },
@@ -1004,7 +1007,7 @@
         </div>
 
         <div class="row-buttons" style="margin-bottom:14px;">
-          <button type="button" class="btn-primary" style="flex:1;" onclick="initPushNotifications(true).then(() => openModalNotificacoesPush())">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="initPushNotifications(true).then(() => ativarLembretesLocais(false)).then(() => openModalNotificacoesPush())">
             ${hasToken ? '🔄 Renovar Token FCM' : '🔔 Ativar neste Aparelho'}
           </button>
           ${hasToken ? `<button type="button" class="btn-secondary" onclick="removeCurrentDeviceFcmToken().then(() => { showToast('Push desativado neste aparelho.'); openModalNotificacoesPush(); })">Desativar</button>` : ''}
@@ -1014,6 +1017,14 @@
         <div style="margin-bottom:14px;">${devicesHTML}</div>
 
         <hr class="divider" />
+        <span class="sub-title">⏰ Lembretes no horário exato</span>
+        <p class="hint">Avisos feitos pelo próprio celular, mesmo sem internet: hora de cada remédio, compromissos da agenda (30 min antes) e vacinas (véspera às 9h).</p>
+        <div class="bridge-summary-card" style="margin-bottom:10px;">
+          <div><small id="lembretes-status">Verificando…</small></div>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%; margin-bottom:14px;" onclick="ativarLembretesLocais(true).then(() => openModalNotificacoesPush())">⏰ Ativar lembretes neste aparelho</button>
+
+        <hr class="divider" />
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <span class="sub-title" style="margin:0;">⚡ Gatilhos Automáticos (${PUSH_GATILHOS_META.length})</span>
           <button type="button" class="btn-mini export" onclick="sendTestPushTrigger()">📨 Testar Envio</button>
@@ -1021,6 +1032,7 @@
         <p class="hint">Escolha quais eventos da família disparam notificações push automaticamente:</p>
         <div>${gatilhosHTML}</div>
       `, null, 'Fechar');
+      setTimeout(() => { if (typeof lembretesAtualizarStatus === 'function') lembretesAtualizarStatus(); }, 120);
     }
 
     // ============================================================================
@@ -6345,6 +6357,7 @@
       renderApoio();
       renderAdminDuda();
       renderDuda();
+      if (typeof agendarLembretesLocais === 'function') agendarLembretesLocais(false);
     }
 
     function renderHoje() {
