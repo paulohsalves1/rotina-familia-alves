@@ -25,6 +25,8 @@ async function main() {
   const snap = await queueRef.once('value');
   const queue = snap.val() || {};
   const now = Date.now();
+  const pendentes = Object.values(queue).filter(i => i && i.status === 'pending').length;
+  console.log(`Fila: ${Object.keys(queue).length} itens, ${pendentes} pendentes.`);
   let sent = 0, skipped = 0, removed = 0;
 
   for (const [id, item] of Object.entries(queue)) {
@@ -48,8 +50,13 @@ async function main() {
     }
 
     // "Reserva" o item para evitar envio duplicado se duas execuções se sobrepuserem
-    const claim = await queueRef.child(id).child('status').transaction(cur => (cur === 'pending' ? 'sending' : undefined));
-    if (!claim.committed) continue;
+    // Obs.: na 1ª chamada a transação recebe null (valor ainda não carregado); o Firebase
+    // então revalida com o valor real e chama a função de novo. Por isso null também segue adiante.
+    const claim = await queueRef.child(id).child('status').transaction(cur => (cur === 'pending' || cur === null ? 'sending' : undefined));
+    if (!claim.committed) {
+      console.log(`↷ ${id}: já reservado por outra execução, pulando.`);
+      continue;
+    }
 
     const tokens = [...new Set((item.targetTokens || []).filter(t => typeof t === 'string' && t))];
     if (!tokens.length) {
