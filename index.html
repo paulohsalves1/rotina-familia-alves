@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.65 - 04/12/2026 09:00
+  - Versão atual: V3.66 - 08/12/2026 01:42
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -42,7 +42,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.65 - 04/12/2026 09:00</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.66 - 08/12/2026 01:42</div>
     </div>
   </div>
 
@@ -4369,8 +4369,25 @@
       return true;
     }
 
+    const TURNO_ORDER_MAP = { 'Manhã': 1, 'Tarde': 2, 'Noite': 3 };
+
+    function sortDudaMissions(missions, completedIds = null) {
+      const doneSet = completedIds ? new Set(completedIds) : null;
+      return [...(missions || [])].sort((a, b) => {
+        if (doneSet) {
+          const aDone = doneSet.has(a.id) ? 1 : 0;
+          const bDone = doneSet.has(b.id) ? 1 : 0;
+          if (aDone !== bDone) return aDone - bDone;
+        }
+        const tA = TURNO_ORDER_MAP[a.turno] || 99;
+        const tB = TURNO_ORDER_MAP[b.turno] || 99;
+        if (tA !== tB) return tA - tB;
+        return (a.id || 0) - (b.id || 0);
+      });
+    }
+
     function getMissionsForDate(isoStr) {
-      return (appState.missoes || []).filter(m => isMissionActiveOnDate(m, isoStr));
+      return sortDudaMissions((appState.missoes || []).filter(m => isMissionActiveOnDate(m, isoStr)));
     }
 
     function getMissionFreqShortLabel(m) {
@@ -6907,8 +6924,7 @@
       const apoioMissoesList = document.getElementById('apoio-missoes-list');
       if (apoioMissoesList) {
         const isFutureDay = iso > today;
-        const turnoOrder = { 'Manhã': 1, 'Tarde': 2, 'Noite': 3 };
-        const sortedMissions = [...apoioDayMissions].sort((a, b) => (turnoOrder[a.turno] || 9) - (turnoOrder[b.turno] || 9));
+        const sortedMissions = sortDudaMissions(apoioDayMissions, apoioDoneIds);
         apoioMissoesList.innerHTML = sortedMissions.length
           ? sortedMissions.map(m => {
               const isDone = apoioDoneIds.includes(m.id);
@@ -7040,8 +7056,8 @@
       const selDayLabel = adminWeekSelectedDateISO === today
         ? `Hoje (${formatShortBR(adminWeekSelectedDateISO)} · ${DIAS_SEMANA_PT[selDayObj.getDay()]})`
         : `${formatShortBR(adminWeekSelectedDateISO)} · ${DIAS_SEMANA_PT[selDayObj.getDay()]}`;
-      const selDayMissions = getMissionsForDate(adminWeekSelectedDateISO);
       const selDoneIds = getCompletedIdsForDate(adminWeekSelectedDateISO);
+      const selDayMissions = sortDudaMissions(getMissionsForDate(adminWeekSelectedDateISO), selDoneIds);
       const selDoneCount = selDayMissions.filter(m => selDoneIds.includes(m.id)).length;
 
       document.getElementById('admin-week-day-detail').innerHTML = `
@@ -7151,8 +7167,10 @@
           }).join('')
         : '<p class="hint" style="margin:0;">A Duda ainda não enviou nenhum pedido de desejo.</p>';
 
-      document.getElementById('admin-missoes-list').innerHTML = appState.missoes.length
-        ? appState.missoes.map(m => {
+      const todayDoneIdsAdmin = getCompletedIdsForDate(today);
+      const sortedAdminMissoes = sortDudaMissions(appState.missoes, todayDoneIdsAdmin);
+      document.getElementById('admin-missoes-list').innerHTML = sortedAdminMissoes.length
+        ? sortedAdminMissoes.map(m => {
             const desc = (m.descricao || '').trim();
             const isOneOff = (m.frequenciaTipo === 'extraordinaria' || m.frequenciaTipo === 'data_especifica');
             return `
@@ -7301,7 +7319,7 @@
         return;
       }
       container.innerHTML = turnos.map(turno => {
-        const list = dayMissions.filter(m => m.turno === turno);
+        const list = sortDudaMissions(dayMissions.filter(m => m.turno === turno), doneIds);
         if (!list.length) return '';
         const icon = turno === "Manhã" ? "☀️" : (turno === "Tarde" ? "🌤️" : "🌙");
         return `
