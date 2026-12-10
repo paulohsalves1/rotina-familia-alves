@@ -1296,6 +1296,10 @@
       renderAll();
     }
 
+    // CORREÇÃO: o reset diário só roda depois que o Firebase entregar os dados atuais.
+    // Antes, ele rodava sobre a cópia local (possivelmente velha) e sobrescrevia as missões no Firebase.
+    let firebaseReady = !db;
+
     if (db) {
       firebase.database().ref('.info/connected').on('value', (snap) => {
         const dot = document.getElementById('sync-dot');
@@ -1345,8 +1349,11 @@
           if (!Array.isArray(appState.documentos)) appState.documentos = [];
           if (!appState.checkinsApoio || typeof appState.checkinsApoio !== 'object') appState.checkinsApoio = {};
           localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
+          firebaseReady = true;
+          checkDailyReset(); // agora roda sobre os dados atuais do Firebase (idempotente)
           renderAll();
         } else {
+          firebaseReady = true;
           db.set(appState);
         }
       });
@@ -1358,6 +1365,7 @@
         const legacyDone = (appState.missoes || []).filter(m => m.done).map(m => m.id);
         appState.missoesHistorico[today] = legacyDone;
       }
+      if (!firebaseReady) return; // espera os dados do Firebase antes de resetar e gravar
       if (appState.lastResetDate !== today) {
         appState.lastResetDate = today;
         appState.missoes.forEach(m => m.done = false);
