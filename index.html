@@ -7356,6 +7356,18 @@
       }).join('');
     }
 
+    // Registra o service worker (sw.js) só no app nativo (APK). Ele força a busca da versão mais nova
+    // dos arquivos, evitando que o WebView do Android sirva um index.html antigo do cache.
+    // No navegador comum não registra, para não interferir no fluxo de Web Push.
+    function registerAppServiceWorker() {
+      if (!('serviceWorker' in navigator) || detectRuntimePlatform() === 'web') return;
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+        .then((reg) => reg.update().catch(() => {}))
+        .catch((err) => console.warn('Falha ao registrar service worker:', err));
+    }
+    if (document.readyState === 'complete') registerAppServiceWorker();
+    else window.addEventListener('load', registerAppServiceWorker);
+
     initTheme();
     initProfile();
     setTimeout(() => { initPushNotifications(false); }, 1200);
