@@ -1,0 +1,1 @@
+grep -n "setDoc\|updateDoc\|onSnapshot\|set(ref\|update(ref\|onValue\|localStorage\|duda" index.html
