@@ -28,6 +28,7 @@
             : defaultState;
           const merged = { ...emptyAwareBase, ...remoteData, initialized: true };
           Object.keys(localBranchWriteTimestamps).forEach(branch => {
+            if (MERGE_BRANCHES[branch]) return; // ramos mesclados vêm sempre do Firebase (já incluem a alteração local pendente)
             if (now - localBranchWriteTimestamps[branch] < BRANCH_LOCK_MS && appState[branch] !== undefined) {
               merged[branch] = appState[branch];
             }
@@ -49,10 +50,12 @@
           if (!Array.isArray(appState.documentos)) appState.documentos = [];
           if (!appState.checkinsApoio || typeof appState.checkinsApoio !== 'object') appState.checkinsApoio = {};
           localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
+          captureMergeBases(); // guarda a versão atual dos ramos mesclados como base das próximas gravações
           firebaseReady = true;
           checkDailyReset(); // agora roda sobre os dados atuais do Firebase (idempotente)
           renderAll();
         } else {
+          captureMergeBases();
           firebaseReady = true;
           db.set(appState);
         }

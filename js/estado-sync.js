@@ -137,6 +137,39 @@
     const localBranchWriteTimestamps = {};
     const BRANCH_LOCK_MS = 2200;
 
+    // Última versão de cada ramo mesclado que este aparelho viu do Firebase (ou gravou).
+    // É a "base" para calcular só o que ESTE aparelho mudou (ver js/merge-sync.js)
+    const remoteBase = {};
+
+    function captureMergeBases() {
+      Object.keys(MERGE_BRANCHES).forEach(b => {
+        if (appState[b] !== undefined) remoteBase[b] = mergeDeepClone(appState[b]);
+      });
+    }
+
+    // Grava um ramo mesclado enviando só as mudanças locais, dentro de uma transação.
+    // Devolve false se não puder mesclar (aí o saveState usa a gravação antiga, da lista inteira).
+    function writeMergedBranch(branch) {
+      const base = remoteBase[branch];
+      const local = appState[branch];
+      if (base === undefined || local === undefined) return false;
+      let ops = null;
+      try { ops = diffBranchOps(branch, base, local); } catch (e) { ops = null; }
+      if (ops === null) return false;
+      remoteBase[branch] = mergeDeepClone(local);
+      if (isEmptyBranchOps(branch, ops)) return true; // nada mudou: nada a gravar
+      const localCopy = mergeDeepClone(local);
+      db.child(branch).transaction((cur) => {
+        let out = null;
+        try { out = applyBranchOps(branch, cur, ops); } catch (e) { out = null; }
+        if (out === null) out = localCopy; // remoto fora do padrão: mantém o comportamento antigo
+        return cleanForFirebase(out);
+      }, (err) => {
+        if (err) console.warn('Erro na transação Firebase (' + branch + '):', err);
+      }, true);
+      return true;
+    }
+
     function saveState(changedPaths = null) {
       trimHistoricos();
       localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
@@ -145,10 +178,14 @@
         if (Array.isArray(changedPaths) && changedPaths.length > 0) {
           const patch = {};
           changedPaths.forEach(p => {
+            // Ramos mesclados (mercado, saúde): só as mudanças deste aparelho, somadas ao que já está no Firebase
+            if (MERGE_BRANCHES[p] && firebaseReady && writeMergedBranch(p)) return;
             localBranchWriteTimestamps[p] = now;
             if (appState[p] !== undefined) patch[p] = appState[p];
           });
-          db.update(patch).catch(err => console.warn("Erro update Firebase:", err));
+          if (Object.keys(patch).length > 0) {
+            db.update(patch).catch(err => console.warn("Erro update Firebase:", err));
+          }
         } else {
           Object.keys(appState).forEach(k => { localBranchWriteTimestamps[k] = now; });
           db.set(appState).catch(err => console.warn("Erro set Firebase:", err));
