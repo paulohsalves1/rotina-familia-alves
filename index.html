@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.69 - 10/12/2026 09:51
+  - Versão atual: V3.70 - 10/12/2026 17:11
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -42,7 +42,7 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.69 - 10/12/2026 09:51</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.70 - 10/12/2026 17:11</div>
     </div>
   </div>
 
@@ -338,6 +338,7 @@
           <p class="hint" id="admin-week-range-label">Semana atual · Toque em um dia para detalhar</p>
           <div id="admin-week-strip" class="week-strip-grid"></div>
           <div id="admin-week-day-detail"></div>
+          <div id="admin-duda-streak-box" style="margin-top:12px;"></div>
           <div id="admin-duda-medals-box" class="badges-shelf" style="margin-top:12px;"></div>
           <div id="admin-duda-long-goal-box"></div>
           <hr class="divider" />
@@ -544,6 +545,7 @@
       </div>
       <p class="hint" style="margin-bottom:4px;">Toque em um dia da semana para ver as missões daquele dia:</p>
       <div id="duda-week-strip" class="week-strip-grid"></div>
+      <div id="duda-streak-container" style="margin-top:10px;"></div>
       <div id="duda-medals-container" class="badges-shelf" style="margin-top:10px;"></div>
       <div id="duda-readonly-notice" class="readonly-banner hidden"></div>
     </div>
@@ -591,6 +593,10 @@
   <script src="js/push.js"></script>
   <script src="js/utils.js"></script>
   <script src="js/merge-sync.js"></script>
+  <script src="js/engajamento.js"></script>
+  <script src="js/atividade.js"></script>
+  <script src="js/conquistas.js"></script>
+  <script src="js/backup-app.js"></script>
   <script src="js/estado-sync.js"></script>
   <script src="js/financas-ponte.js"></script>
   <script src="js/abastecimento.js"></script>
