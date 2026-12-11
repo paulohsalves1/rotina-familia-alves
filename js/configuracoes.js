@@ -66,5 +66,8 @@
           <button type="button" class="btn-secondary" onclick="lockApp()">🔒 Bloquear</button>
         </div>
         <div id="settings-version-badge" class="version-badge-settings">Versão do Código: ${escapeHTML(APP_VERSION_LABEL)}</div>
+        <div class="row-buttons" style="margin-top:8px;">
+          <button type="button" class="btn-secondary" style="flex:1;" onclick="verificarNovaVersao(true)">🔄 Verificar atualização</button>
+        </div>
       `, null, 'Fechar');
     }

@@ -141,9 +141,18 @@
     // É a "base" para calcular só o que ESTE aparelho mudou (ver js/merge-sync.js)
     const remoteBase = {};
 
-    function captureMergeBases() {
+    // O que o Firebase tinha de fato (antes de o app completar com valores padrão) na última sincronização
+    const remoteRaw = {};
+
+    // Guarda a versão atual dos ramos mesclados como base das próximas gravações. "rawData" são os dados
+    // brutos do Firebase; sem ele (ex.: acabamos de gravar o estado inteiro), o raw é o próprio estado local.
+    function captureMergeBases(rawData) {
       Object.keys(MERGE_BRANCHES).forEach(b => {
-        if (appState[b] !== undefined) remoteBase[b] = mergeDeepClone(appState[b]);
+        if (appState[b] === undefined) return;
+        remoteBase[b] = mergeDeepClone(appState[b]);
+        remoteRaw[b] = rawData
+          ? (rawData[b] === undefined ? null : mergeDeepClone(rawData[b]))
+          : mergeDeepClone(appState[b]);
       });
     }
 
@@ -154,7 +163,7 @@
       const local = appState[branch];
       if (base === undefined || local === undefined) return null;
       let ops = null;
-      try { ops = diffBranchOps(branch, base, local); } catch (e) { ops = null; }
+      try { ops = diffBranchOps(branch, base, local, remoteRaw[branch]); } catch (e) { ops = null; }
       if (ops === null) return null;
       remoteBase[branch] = mergeDeepClone(local);
       if (isEmptyBranchOps(branch, ops)) return 'skip';

@@ -52,7 +52,7 @@
           localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
           if (!Array.isArray(appState.atividade)) appState.atividade = [];
           if (!Array.isArray(appState.conquistas)) appState.conquistas = [];
-          captureMergeBases(); // guarda a versão atual dos ramos mesclados como base das próximas gravações
+          captureMergeBases(remoteData); // guarda a versão atual dos ramos mesclados como base das próximas gravações
           captureActivityBases(); // base do histórico "quem mudou o quê"
           firebaseReady = true;
           checkDailyReset(); // agora roda sobre os dados atuais do Firebase (idempotente)
@@ -82,3 +82,4 @@
     initTheme();
     initProfile();
     setTimeout(() => { initPushNotifications(false); }, 1200);
+    iniciarVerificacaoDeVersao(); // avisa quando houver versão nova publicada
