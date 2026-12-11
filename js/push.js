@@ -27,7 +27,9 @@
       agendaNovoCompromisso: true,
       casalMissaoConcluida: true,
       despensaFalta: true,
-      logisticaAlterada: true
+      logisticaAlterada: true,
+      dudaConquista: true,
+      resumoSemanal: true
     };
 
     const PUSH_GATILHOS_META = [
@@ -43,6 +45,8 @@
       { key: 'agendaNovoCompromisso', label: '📅 Novo compromisso na agenda', desc: 'Avisa quando um compromisso é criado na agenda da família.', target: 'Todos' },
       { key: 'casalMissaoConcluida', label: '🏆 Missão do casal concluída', desc: 'Avisa o parceiro(a) quando alguém conclui uma tarefa e pontua no placar.', target: 'Casal' },
       { key: 'despensaFalta', label: '🛒 Item acabando/acabou na despensa', desc: 'Avisa quando um item vai automaticamente para a lista de compras.', target: 'Casal' },
+      { key: 'dudaConquista', label: '🏅 Duda desbloqueou uma conquista', desc: 'Avisa os pais quando a Duda alcança uma sequência de dias ou outra conquista.', target: 'Pais' },
+      { key: 'resumoSemanal', label: '📊 Resumo semanal da Duda', desc: 'Todo domingo à noite: missões da semana, sequência, estrelas e desejos pendentes.', target: 'Pais' },
       { key: 'logisticaAlterada', label: '🎒 Alteração no Leva / Busca da Duda', desc: 'Avisa pais e Rede de Apoio se houver troca em quem leva ou busca.', target: 'Pais & Apoio' }
     ];
 

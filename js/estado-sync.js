@@ -147,45 +147,58 @@
       });
     }
 
-    // Grava um ramo mesclado enviando só as mudanças locais, dentro de uma transação.
-    // Devolve false se não puder mesclar (aí o saveState usa a gravação antiga, da lista inteira).
-    function writeMergedBranch(branch) {
+    // Etapa 1: calcula o que mudou neste aparelho em um ramo mesclado (ainda sem gravar nada).
+    // Devolve: null = não dá para mesclar (usa a gravação antiga) | 'skip' = nada mudou | {branch, ops, localCopy}
+    function prepareMergedBranch(branch) {
       const base = remoteBase[branch];
       const local = appState[branch];
-      if (base === undefined || local === undefined) return false;
+      if (base === undefined || local === undefined) return null;
       let ops = null;
       try { ops = diffBranchOps(branch, base, local); } catch (e) { ops = null; }
-      if (ops === null) return false;
+      if (ops === null) return null;
       remoteBase[branch] = mergeDeepClone(local);
-      if (isEmptyBranchOps(branch, ops)) return true; // nada mudou: nada a gravar
-      const localCopy = mergeDeepClone(local);
-      db.child(branch).transaction((cur) => {
+      if (isEmptyBranchOps(branch, ops)) return 'skip';
+      return { branch, ops, localCopy: mergeDeepClone(local) };
+    }
+
+    // Etapa 2: envia as mudanças dentro de uma transação, somadas ao que já está no Firebase
+    function dispatchMergedBranch(job) {
+      db.child(job.branch).transaction((cur) => {
         let out = null;
-        try { out = applyBranchOps(branch, cur, ops); } catch (e) { out = null; }
-        if (out === null) out = localCopy; // remoto fora do padrão: mantém o comportamento antigo
+        try { out = applyBranchOps(job.branch, cur, job.ops); } catch (e) { out = null; }
+        if (out === null) out = job.localCopy; // remoto fora do padrão: mantém o comportamento antigo
         return cleanForFirebase(out);
       }, (err) => {
-        if (err) console.warn('Erro na transação Firebase (' + branch + '):', err);
+        if (err) console.warn('Erro na transação Firebase (' + job.branch + '):', err);
       }, true);
-      return true;
     }
 
     function saveState(changedPaths = null) {
       trimHistoricos();
+      // Histórico "quem mudou o quê": compara antes/depois e, se houver novidade, grava junto o ramo 'atividade'
+      try { if (recordActivity(changedPaths)) changedPaths = changedPaths.concat('atividade'); } catch (e) { console.warn('Atividade:', e); }
       localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
       const now = Date.now();
       if (db) {
         if (Array.isArray(changedPaths) && changedPaths.length > 0) {
           const patch = {};
+          const merges = [];
+          // IMPORTANTE: primeiro decide e captura TUDO que será gravado, depois envia. Cada envio devolve um
+          // eco imediato do Firebase que troca o estado local; se ele chegasse antes de capturar o ramo
+          // seguinte, a alteração local desse ramo seria perdida.
           changedPaths.forEach(p => {
-            // Ramos mesclados (mercado, saúde): só as mudanças deste aparelho, somadas ao que já está no Firebase
-            if (MERGE_BRANCHES[p] && firebaseReady && writeMergedBranch(p)) return;
+            if (MERGE_BRANCHES[p] && firebaseReady) {
+              const job = prepareMergedBranch(p);
+              if (job === 'skip') return;
+              if (job) { merges.push(job); return; }
+            }
             localBranchWriteTimestamps[p] = now;
             if (appState[p] !== undefined) patch[p] = appState[p];
           });
           if (Object.keys(patch).length > 0) {
             db.update(patch).catch(err => console.warn("Erro update Firebase:", err));
           }
+          merges.forEach(dispatchMergedBranch);
         } else {
           Object.keys(appState).forEach(k => { localBranchWriteTimestamps[k] = now; });
           db.set(appState).catch(err => console.warn("Erro set Firebase:", err));

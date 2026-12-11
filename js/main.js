@@ -50,12 +50,17 @@
           if (!Array.isArray(appState.documentos)) appState.documentos = [];
           if (!appState.checkinsApoio || typeof appState.checkinsApoio !== 'object') appState.checkinsApoio = {};
           localStorage.setItem('familia_alves_v24', JSON.stringify(appState));
+          if (!Array.isArray(appState.atividade)) appState.atividade = [];
+          if (!Array.isArray(appState.conquistas)) appState.conquistas = [];
           captureMergeBases(); // guarda a versão atual dos ramos mesclados como base das próximas gravações
+          captureActivityBases(); // base do histórico "quem mudou o quê"
           firebaseReady = true;
           checkDailyReset(); // agora roda sobre os dados atuais do Firebase (idempotente)
+          seedConquistasSilenciosas(); // registra em silêncio as conquistas que já existiam
           renderAll();
         } else {
           captureMergeBases();
+          captureActivityBases();
           firebaseReady = true;
           db.set(appState);
         }

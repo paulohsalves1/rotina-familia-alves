@@ -734,6 +734,7 @@
       `;
 
       const { medals } = computeDudaStatsAndMedals();
+      renderStreakBoxes();
       document.getElementById('admin-duda-medals-box').innerHTML = medals.map(med => `
         <span class="medal-pill ${med.unlocked ? '' : 'locked'}">${med.unlocked ? med.icon : '🔒'} ${escapeHTML(med.label)}</span>
       `).join('');
@@ -918,6 +919,7 @@
       }).join('');
 
       const { medals } = computeDudaStatsAndMedals();
+      renderStreakBoxes();
       document.getElementById('duda-medals-container').innerHTML = medals.map(med => `
         <span class="medal-pill ${med.unlocked ? '' : 'locked'}">${med.unlocked ? med.icon : '🔒'} ${escapeHTML(med.label)}</span>
       `).join('');

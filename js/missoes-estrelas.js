@@ -227,6 +227,7 @@
       }
       appState.missoesHistorico[today] = list;
       saveState(['missoes', 'missoesHistorico', 'estrelasTotais']);
+      checkNovasConquistas();
     }
 
     function selectDudaWeekDay(isoStr) {
@@ -262,6 +263,7 @@
       }
       appState.missoesHistorico[isoStr] = list;
       saveState(['missoes', 'missoesHistorico', 'estrelasTotais']);
+      checkNovasConquistas();
     }
 
     function openModalEstrelasManual(mode = 'bonus', prefillReason = '') {
@@ -544,6 +546,7 @@
           motivo: `Resgate do desejo: ${w.titulo}`, autor: getActiveAdultUser()
         });
         saveState(['estrelasTotais', 'desejos', 'metaDestaqueId', 'historicoEstrelas']);
+        checkNovasConquistas();
         fireNotificationTrigger('dudaDesejoRespondido', {
           title: '🎉 Oba! Seu desejo foi aprovado!',
           body: `"${w.titulo}" foi aprovado! (-${w.custo} ⭐)`,
@@ -773,6 +776,7 @@
       }
       appState.missoesHistorico[targetIso] = list;
       saveState(['missoes', 'missoesHistorico', 'estrelasTotais']);
+      checkNovasConquistas();
     }
 
     function openModalMissaoExtraApoio(editId = null) {

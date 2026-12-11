@@ -9,6 +9,8 @@
 const MERGE_BRANCHES = {
   mercado:          { kind: 'array', key: (i) => (i ? i.id : undefined) },
   mercadoHistorico: { kind: 'array', key: (i) => (i ? i.id : undefined) },
+  atividade:        { kind: 'array', key: (i) => (i ? i.id : undefined) }, // histórico "quem mudou o quê"
+  conquistas:       { kind: 'array', key: (i) => (i ? i.id : undefined) }, // conquistas já registradas
   // O catálogo de frequentes não tem id: o nome (sem maiúsculas/espaços nas pontas) identifica o item.
   mercadoCatalogo:  { kind: 'array', key: (i) => (i && i.nome != null ? String(i.nome).toLowerCase().trim() : undefined) },
   saude: {

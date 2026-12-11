@@ -41,6 +41,14 @@
         </div>
 
         <hr class="divider" />
+        <span class="sub-title">🕘 Atividade & Backup</span>
+        <p class="hint">Veja quem mudou o quê no app e guarde uma cópia dos dados da família.</p>
+        <div class="row-buttons" style="margin-bottom:14px;">
+          <button type="button" class="btn-secondary" style="flex:1;" onclick="openModalAtividade()">🕘 Atividade recente</button>
+          <button type="button" class="btn-secondary" style="flex:1;" onclick="openModalBackup()">💾 Exportar backup</button>
+        </div>
+
+        <hr class="divider" />
         <span class="sub-title">🎨 Aparência & Aplicativo</span>
         <div class="row-buttons" style="margin-bottom:14px;">
           <button type="button" class="btn-secondary" style="flex:1;" onclick="toggleThemeMode(); openSettingsMenu();">${isDark ? '☀️ Modo Claro' : '🌙 Modo Escuro'}</button>
