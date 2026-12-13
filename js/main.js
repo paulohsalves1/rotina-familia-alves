@@ -23,7 +23,10 @@
                 historicoEstrelas: [],
                 casalMissoes: [],
                 casalMissoesHistorico: [],
-                documentos: []
+                documentos: [],
+                saude: { ...defaultState.saude, remedios: [], vacinas: [] },
+                mercadoCatalogo: [],
+                missoes: []
               }
             : defaultState;
           const merged = { ...emptyAwareBase, ...remoteData, initialized: true };

@@ -31,18 +31,11 @@
     }
 
     function normalizeMercadoCatalogo(list) {
+      // Não repõe itens padrão: o que foi excluído continua excluído
       const base = Array.isArray(list) ? list.map(i => ({
         ...i,
         estoqueStatus: ['tem', 'acabando', 'acabou'].includes(i && i.estoqueStatus) ? i.estoqueStatus : 'tem'
       })) : [];
-      const existing = new Set(base.map(i => (i.nome || '').toLowerCase().trim()));
-      (defaultState.mercadoCatalogo || []).forEach(defItem => {
-        const key = (defItem.nome || '').toLowerCase().trim();
-        if (key && !existing.has(key)) {
-          base.push({ ...defItem, estoqueStatus: 'tem' });
-          existing.add(key);
-        }
-      });
       return base;
     }
 
@@ -101,7 +94,8 @@
         remedios,
         historicoDoses: Array.isArray(s.historicoDoses) ? s.historicoDoses : [],
         ficha: { ...defaultState.saude.ficha, ...(s.ficha || {}) },
-        vacinas: Array.isArray(s.vacinas) ? s.vacinas : defaultState.saude.vacinas
+        // O Firebase não grava lista vazia: ausente = sem vacinas (não voltar aos padrões)
+        vacinas: Array.isArray(s.vacinas) ? s.vacinas : []
       };
     }
 
