@@ -78,16 +78,46 @@
     }
 
     // ============================================================================
-    // 7. CONTROLE DE PERFIS & SENHAS INDIVIDUAIS
+    // 7. CONTROLE DE PERFIS & LOGIN (mesma conta do app de Finanças)
     // ============================================================================
+    // Resumo (SHA-256) do e-mail de cada responsável, para não expor os endereços no código.
+    const PERFIL_EMAIL_HASH = {
+      Paulo: 'd1f5d063e0f9b32ae042de3d1befd7b9063d3fa6065a0e19608608f29dd7159d',
+      Isabela: 'e758f0e6652b228646cc1025ee9288b666d451bb1330e87b19045ef7416c6b4f'
+    };
+    // Marcado ao entrar no modo Duda/Apoio: o próximo acesso adulto pede a senha de novo.
+    const CHAVE_PEDIR_SENHA = 'familia_alves_pedir_senha';
     let pendingAdultTarget = null;
-    let modalSelectedWho = 'Paulo';
 
     function getActiveAdultUser() {
       return sessionStorage.getItem('familia_alves_session_profile') || localStorage.getItem('familia_alves_last_adult') || 'Paulo';
     }
 
-    function initProfile() {
+    async function emailPertenceAoPerfil(email, profile) {
+      const bytes = new TextEncoder().encode(String(email || '').trim().toLowerCase());
+      const digest = await crypto.subtle.digest('SHA-256', bytes);
+      const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+      return hex === PERFIL_EMAIL_HASH[profile];
+    }
+
+    // true se este aparelho já está logado com a conta do perfil e não precisa digitar a senha
+    async function temSessaoDoPerfil(profile) {
+      if (localStorage.getItem(CHAVE_PEDIR_SENHA)) return false;
+      const user = await waitFinancasUser();
+      return !!user && emailPertenceAoPerfil(user.email, profile);
+    }
+
+    function enterAdultProfile(profile) {
+      localStorage.removeItem('familia_alves_public_mode');
+      localStorage.removeItem(CHAVE_PEDIR_SENHA);
+      localStorage.setItem('familia_alves_last_adult', profile);
+      sessionStorage.setItem('familia_alves_session_profile', profile);
+      document.getElementById('profile-gate').classList.add('hidden');
+      applyProfileView(profile);
+      renderAll();
+    }
+
+    async function initProfile() {
       checkDailyReset();
       const params = new URLSearchParams(window.location.search);
       const urlModo = params.get('modo');
@@ -95,15 +125,9 @@
       if (urlModo === 'apoio') { selectPublicProfile('Apoio'); return; }
       if (urlModo === 'duda') { selectPublicProfile('Duda'); return; }
 
-      const activeSessionProfile = sessionStorage.getItem('familia_alves_session_profile');
-      if (activeSessionProfile === 'Paulo' || activeSessionProfile === 'Isabela') {
-        applyProfileView(activeSessionProfile);
-        renderAll();
-        return;
-      }
-
       const lockedPublicMode = localStorage.getItem('familia_alves_public_mode');
-      if (lockedPublicMode === 'Duda' || lockedPublicMode === 'Apoio') {
+      const activeSessionProfile = sessionStorage.getItem('familia_alves_session_profile');
+      if (!activeSessionProfile && (lockedPublicMode === 'Duda' || lockedPublicMode === 'Apoio')) {
         applyProfileView(lockedPublicMode);
         renderAll();
         return;
@@ -111,28 +135,78 @@
 
       document.getElementById('profile-gate').classList.remove('hidden');
       renderAll();
+
+      // recarregou o app com um perfil aberto: só volta direto se a sessão for da mesma pessoa
+      if (activeSessionProfile) {
+        if (await temSessaoDoPerfil(activeSessionProfile)) enterAdultProfile(activeSessionProfile);
+        else sessionStorage.removeItem('familia_alves_session_profile');
+      }
     }
 
-    function selectPinWho(who) {
-      modalSelectedWho = who;
-      document.getElementById('pin-who-paulo').classList.toggle('selected', who === 'Paulo');
-      document.getElementById('pin-who-isabela').classList.toggle('selected', who === 'Isabela');
-      document.getElementById('pin-modal-title').textContent = `Acesso · ${who}`;
-      document.getElementById('pin-input').focus();
-    }
-
-    function requestAdultProfile(profile) {
+    async function requestAdultProfile(profile) {
+      if (await temSessaoDoPerfil(profile)) { enterAdultProfile(profile); return; }
       pendingAdultTarget = profile;
-      modalSelectedWho = profile;
-      document.getElementById('pin-who-selector').classList.add('hidden');
-      document.getElementById('pin-modal-title').textContent = `Acesso · ${profile}`;
-      document.getElementById('pin-modal-subtitle').textContent = `Digite a senha individual de ${profile} (4 dígitos)`;
-      openPinModal();
+      document.getElementById('login-title').textContent = `Acesso · ${profile}`;
+      const email = document.getElementById('login-email-rotina');
+      email.value = localStorage.getItem('familia_alves_email_' + profile) || '';
+      document.getElementById('login-senha-rotina').value = '';
+      document.getElementById('login-erro-rotina').textContent = '';
+      document.getElementById('login-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById(email.value ? 'login-senha-rotina' : 'login-email-rotina').focus(), 100);
+    }
+
+    function closeLoginModal() {
+      pendingAdultTarget = null;
+      document.getElementById('login-senha-rotina').value = '';
+      document.getElementById('login-modal').classList.add('hidden');
+    }
+
+    async function verifyLogin() {
+      const profile = pendingAdultTarget;
+      const btn = document.getElementById('login-btn-rotina');
+      if (!profile || btn.disabled) return;
+      const erro = document.getElementById('login-erro-rotina');
+      const email = document.getElementById('login-email-rotina').value.trim();
+      const senha = document.getElementById('login-senha-rotina').value;
+      erro.textContent = '';
+      if (!email || !senha) { erro.textContent = 'Informe o e-mail e a senha.'; return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+      try {
+        if (!(await emailPertenceAoPerfil(email, profile))) {
+          erro.textContent = `Este e-mail não é o do perfil ${profile}.`;
+          return;
+        }
+        const auth = getFinancasAuth();
+        if (!auth) { erro.textContent = 'Login indisponível. Verifique a internet e reabra o app.'; return; }
+        await auth.signInWithEmailAndPassword(email, senha);
+        if (pendingAdultTarget !== profile) return; // cancelou enquanto entrava
+        localStorage.setItem('familia_alves_email_' + profile, email);
+        closeLoginModal();
+        enterAdultProfile(profile);
+      } catch (err) {
+        erro.textContent = err && err.code === 'auth/network-request-failed'
+          ? 'Sem conexão. Tente novamente.'
+          : 'E-mail ou senha inválidos.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar';
+      }
+    }
+
+    // Sai da conta neste aparelho e volta para a tela inicial
+    async function sairDaConta() {
+      const auth = getFinancasAuth();
+      if (auth) await auth.signOut();
+      lockApp();
+      showToast('Você saiu da conta neste aparelho.');
     }
 
     function selectPublicProfile(profile) {
       sessionStorage.removeItem('familia_alves_session_profile');
       localStorage.setItem('familia_alves_public_mode', profile);
+      localStorage.setItem(CHAVE_PEDIR_SENHA, '1');
       document.getElementById('profile-gate').classList.add('hidden');
       applyProfileView(profile);
       renderAll();
@@ -191,42 +265,4 @@
       const current = sessionStorage.getItem('familia_alves_session_profile');
       if (current === name) return;
       requestAdultProfile(name);
-    }
-
-    function openPinModal() {
-      if (!pendingAdultTarget) {
-        const defaultWho = localStorage.getItem('familia_alves_last_adult') || 'Paulo';
-        document.getElementById('pin-who-selector').classList.remove('hidden');
-        selectPinWho(defaultWho);
-        document.getElementById('pin-modal-subtitle').textContent = 'Selecione seu perfil e digite sua senha de 4 dígitos';
-      }
-      document.getElementById('pin-input').value = '';
-      document.getElementById('pin-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('pin-input').focus(), 100);
-    }
-
-    function closePinModal() {
-      pendingAdultTarget = null;
-      document.getElementById('pin-who-selector').classList.add('hidden');
-      document.getElementById('pin-modal').classList.add('hidden');
-    }
-
-    function verifyPin() {
-      const entered = document.getElementById('pin-input').value;
-      const targetProfile = pendingAdultTarget || modalSelectedWho || 'Paulo';
-      const pins = normalizePins(appState);
-      const validPin = String(pins[targetProfile] || "1234");
-
-      if (entered === validPin) {
-        closePinModal();
-        localStorage.removeItem('familia_alves_public_mode');
-        localStorage.setItem('familia_alves_last_adult', targetProfile);
-        sessionStorage.setItem('familia_alves_session_profile', targetProfile);
-        document.getElementById('profile-gate').classList.add('hidden');
-        applyProfileView(targetProfile);
-        renderAll();
-      } else {
-        showToast(`Senha de ${targetProfile} incorreta!`, true);
-        document.getElementById('pin-input').value = '';
-      }
     }

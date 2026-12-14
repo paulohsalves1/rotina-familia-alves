@@ -11,6 +11,89 @@
       return `${FINANCAS_BRIDGE_CONFIG.dbUrl}/rooms/${FINANCAS_BRIDGE_CONFIG.roomCode}`;
     }
 
+    // ---------------- Login no Finanças (e-mail e senha) ----------------
+    // Usa uma instância Firebase separada ('financas'), sem mexer na conexão do Rotina.
+    // A sessão fica salva no aparelho até tocar em "Sair".
+    let financasAuthInstance = null;
+    let financasAuthReady = null;
+
+    function getFinancasAuth() {
+      if (financasAuthInstance) return financasAuthInstance;
+      if (typeof firebase === 'undefined' || !firebase.auth) return null;
+      const app = firebase.apps.find(a => a.name === 'financas')
+        || firebase.initializeApp(FINANCAS_FIREBASE_CONFIG, 'financas');
+      financasAuthInstance = app.auth();
+      return financasAuthInstance;
+    }
+
+    // Espera o Firebase restaurar a sessão salva
+    function waitFinancasUser() {
+      const auth = getFinancasAuth();
+      if (!auth) return Promise.resolve(null);
+      if (!financasAuthReady) {
+        financasAuthReady = new Promise(resolve => {
+          const stop = auth.onAuthStateChanged(() => { setTimeout(() => stop(), 0); resolve(); });
+        });
+      }
+      return financasAuthReady.then(() => auth.currentUser);
+    }
+
+    // Monta a URL com o token do usuário logado (o token é renovado automaticamente)
+    async function financasUrl(path) {
+      const user = await waitFinancasUser();
+      if (!user) throw new Error('Sem login no Finanças');
+      const token = await user.getIdToken();
+      return `${getFinancasBaseUrl()}/${path}.json?auth=${encodeURIComponent(token)}`;
+    }
+
+    function openFinancasLogin(onSuccess) {
+      openSheet('🔐 Entrar no Finanças', `
+        <p class="hint" style="margin:8px 0;">Use o mesmo e-mail e senha do app de Finanças. Só é preciso entrar uma vez neste aparelho.</p>
+        <label>E-mail</label>
+        <input type="email" id="inp-fin-email" autocomplete="email" placeholder="seu@email.com" />
+        <label>Senha</label>
+        <input type="password" id="inp-fin-senha" autocomplete="current-password" placeholder="••••••••" />
+      `, async () => {
+        const email = document.getElementById('inp-fin-email').value.trim();
+        const senha = document.getElementById('inp-fin-senha').value;
+        const auth = getFinancasAuth();
+        if (!auth) {
+          showSheetError('Login indisponível. Verifique a internet e reabra o app.');
+          return false;
+        }
+        if (!email || !senha) {
+          showSheetError('Informe o e-mail e a senha.');
+          return false;
+        }
+        try {
+          await auth.signInWithEmailAndPassword(email, senha);
+        } catch (err) {
+          showSheetError(err && err.code === 'auth/network-request-failed'
+            ? 'Sem conexão. Tente novamente.'
+            : 'E-mail ou senha inválidos.');
+          return false;
+        }
+        showToast('✅ Conectado ao Finanças!');
+        // abre a próxima tela depois que o botão desta terminar de ser restaurado
+        setTimeout(() => { if (onSuccess) onSuccess(); }, 0);
+        return false;
+      });
+      document.getElementById('sheet-save-btn').textContent = 'Entrar';
+    }
+
+    // Linha de status nas Configurações
+    async function renderFinancasLoginStatus() {
+      const user = await waitFinancasUser();
+      const el = document.getElementById('financas-login-status');
+      if (!el) return;
+      el.innerHTML = user
+        ? `✅ Conectado como <strong>${escapeHTML(user.email || '')}</strong> · <a href="#" onclick="closeSheet(); sairDaConta(); return false;">Sair</a>`
+        : `⚠️ Não conectado · <a href="#" onclick="openFinancasLogin(openSettingsMenu); return false;">Entrar</a>`;
+    }
+
+    // Restaura a sessão já na abertura do app
+    getFinancasAuth();
+
     function normalizeFirebaseList(raw) {
       if (!raw) return [];
       if (Array.isArray(raw)) return raw.filter(Boolean);
@@ -19,11 +102,10 @@
     }
 
     async function fetchFinancasCatalog() {
-      const base = getFinancasBaseUrl();
       try {
         const [accRes, catRes] = await Promise.all([
-          fetch(`${base}/accounts.json`),
-          fetch(`${base}/categories.json`)
+          fetch(await financasUrl('accounts')),
+          fetch(await financasUrl('categories'))
         ]);
 
         const accRaw = accRes.ok ? await accRes.json() : null;
@@ -96,8 +178,7 @@
     }
 
     async function pushTransactionToFinancas(txPayload) {
-      const base = getFinancasBaseUrl();
-      const itemsRes = await fetch(`${base}/items.json`);
+      const itemsRes = await fetch(await financasUrl('items'));
       if (!itemsRes.ok) {
         throw new Error(`Erro HTTP ${itemsRes.status} ao ler items do Finanças`);
       }
@@ -113,7 +194,7 @@
         nextIndex = numericKeys.length > 0 ? Math.max(...numericKeys) + 1 : 0;
       }
 
-      const putRes = await fetch(`${base}/items/${nextIndex}.json`, {
+      const putRes = await fetch(await financasUrl(`items/${nextIndex}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(txPayload)
@@ -123,7 +204,7 @@
         throw new Error(`Erro HTTP ${putRes.status} ao gravar lançamento no Finanças`);
       }
 
-      await fetch(`${base}/updatedAt.json`, {
+      await fetch(await financasUrl('updatedAt'), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(Date.now())
@@ -142,6 +223,11 @@
         statusDefault = 'paid',
         onSuccessCallback = null
       } = options || {};
+
+      if (!(await waitFinancasUser())) {
+        openFinancasLogin(() => openFinancasBridgeModal(options));
+        return;
+      }
 
       openSheet('💸 Lançar no App de Finanças', `
         <p class="hint" style="margin:8px 0;">Carregando contas e categorias reais da sala <strong>${escapeHTML(FINANCAS_BRIDGE_CONFIG.roomCode)}</strong>...</p>

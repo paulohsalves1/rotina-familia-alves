@@ -85,33 +85,6 @@
       `;
     }
 
-    function openModalAlterarPin() {
-      const currentUser = getActiveAdultUser();
-      openSheet(`Alterar Minha Senha · ${currentUser} 🔑`, `
-        <p class="hint">Você está alterando apenas a senha individual de <strong>${escapeHTML(currentUser)}</strong> (4 dígitos).</p>
-        <label>Senha Atual de ${escapeHTML(currentUser)}</label>
-        <input type="password" id="inp-pin-atual" maxlength="4" inputmode="numeric" placeholder="••••" />
-        <label>Nova Senha (4 dígitos)</label>
-        <input type="password" id="inp-pin-nova" maxlength="4" inputmode="numeric" placeholder="••••" />
-        <label>Confirmar Nova Senha</label>
-        <input type="password" id="inp-pin-confirma" maxlength="4" inputmode="numeric" placeholder="••••" />
-      `, () => {
-        const atual = document.getElementById('inp-pin-atual').value.trim();
-        const nova = document.getElementById('inp-pin-nova').value.trim();
-        const confirma = document.getElementById('inp-pin-confirma').value.trim();
-        appState.pins = normalizePins(appState);
-        const pinSalvo = String(appState.pins[currentUser] || '1234');
-
-        if (atual !== pinSalvo) { showSheetError(`A senha atual de ${currentUser} está incorreta.`); return false; }
-        if (!/^\d{4}$/.test(nova)) { showSheetError('A nova senha deve ter exatamente 4 números.'); return false; }
-        if (nova !== confirma) { showSheetError('A confirmação da nova senha não confere.'); return false; }
-
-        appState.pins[currentUser] = nova;
-        saveState(['pins']);
-        showToast(`Senha de ${currentUser} alterada com sucesso!`);
-      });
-    }
-
     function openModalNovoIntegrante() {
       const cores = ['#2B6CB0', '#B83280', '#D97706', '#0D9488', '#7C3AED', '#4A7C59'];
       openSheet('Novo Integrante da Família 👨‍👩‍👧', `

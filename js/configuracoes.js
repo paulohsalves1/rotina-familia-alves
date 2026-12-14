@@ -28,7 +28,8 @@
 
         <hr class="divider" />
         <span class="sub-title">💸 Ponte App de Finanças</span>
-        <p class="hint">Conectado à sala <strong>${escapeHTML(FINANCAS_BRIDGE_CONFIG.roomCode)}</strong> (Finanças Paulo & Isabela). Você pode enviar gastos direto das Despesas, Pendências, Mercado, Saúde ou Abastecimento.</p>
+        <p class="hint">Sala <strong>${escapeHTML(FINANCAS_BRIDGE_CONFIG.roomCode)}</strong> (Finanças Paulo & Isabela). Você pode enviar gastos direto das Despesas, Pendências, Mercado, Saúde ou Abastecimento.</p>
+        <p class="hint" id="financas-login-status">Verificando login no Finanças...</p>
         <div class="row-buttons" style="margin-bottom:14px;">
           <button type="button" class="btn-secondary" style="flex:1;" onclick="openFinancasBridgeModal({ descricao: '', valor: 0 })">💸 Novo Lançamento no Finanças</button>
         </div>
@@ -57,9 +58,9 @@
 
         <hr class="divider" />
         <span class="sub-title">🔐 Perfil & Segurança (${escapeHTML(currentUser)})</span>
-        <p class="hint">Cada responsável possui senha individual de 4 dígitos (padrão inicial: 1234).</p>
+        <p class="hint">Acesso com o mesmo e-mail e senha do Finanças.</p>
         <div class="row-buttons">
-          <button type="button" class="btn-secondary" onclick="openModalAlterarPin()">🔑 Alterar Senha</button>
+          <button type="button" class="btn-secondary" onclick="sairDaConta()">🚪 Sair da conta</button>
           <button type="button" class="btn-secondary" onclick="switchAdultProfile('Paulo')">🧔🏾 Paulo</button>
           <button type="button" class="btn-secondary" onclick="switchAdultProfile('Isabela')">👩 Isabela</button>
           <button type="button" class="btn-secondary" onclick="enterApoioMode()">👵 Apoio</button>
@@ -70,4 +71,5 @@
           <button type="button" class="btn-secondary" style="flex:1;" onclick="verificarNovaVersao(true)">🔄 Verificar atualização</button>
         </div>
       `, null, 'Fechar');
+      renderFinancasLoginStatus();
     }

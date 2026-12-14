@@ -1,7 +1,7 @@
 // ============================================================================
 // CONFIGURAÇÕES DO FIREBASE, PONTE FINANÇAS, CONSTANTES E ESTADO INICIAL
 // ============================================================================
-const APP_VERSION_LABEL = "V3.73 - 13/12/2026 13:00";
+const APP_VERSION_LABEL = "V3.76 - 14/12/2026 02:00";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDytzPCQOItH7iUSSRwDAdMA7u1znNBIz4",
@@ -11,6 +11,15 @@ const firebaseConfig = {
   storageBucket: "rotina-familia-alves.firebasestorage.app",
   messagingSenderId: "809425013156",
   appId: "1:809425013156:web:71b324195a355ac29ad931"
+};
+
+// Projeto Firebase do app de Finanças (usado só para o login e a ponte de lançamentos)
+const FINANCAS_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBODcAfLJ1gOw35KgYNPw8TTwP9XO2rbCI",
+  authDomain: "financas-paulo-isabela.firebaseapp.com",
+  databaseURL: "https://financas-paulo-isabela-default-rtdb.firebaseio.com",
+  projectId: "financas-paulo-isabela",
+  appId: "1:851470825434:web:5ebd4d84747cfb5e0cf2e3"
 };
 
 const FINANCAS_BRIDGE_CONFIG = {
