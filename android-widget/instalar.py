@@ -35,3 +35,30 @@ for nome, linha in permissoes:
         assert '</manifest>' in s, 'manifest sem </manifest>'
         s = s.replace('</manifest>', '    ' + linha + '\n</manifest>', 1)
 open(p, 'w', encoding='utf-8').write(s)
+
+# Assinatura com chave fixa e APK sem modo de depuração (chave vem dos Secrets do GitHub)
+g = 'android/app/build.gradle'
+s = open(g, encoding='utf-8').read()
+if 'ASSINATURA_ARQUIVO' not in s:
+    s += """
+def chaveArquivo = System.getenv('ASSINATURA_ARQUIVO')
+if (chaveArquivo) {
+    android {
+        signingConfigs {
+            debug {
+                storeFile file(chaveArquivo)
+                storeType 'pkcs12'
+                storePassword System.getenv('ASSINATURA_SENHA')
+                keyAlias 'familia'
+                keyPassword System.getenv('ASSINATURA_SENHA')
+            }
+        }
+        buildTypes {
+            debug {
+                debuggable false
+            }
+        }
+    }
+}
+"""
+    open(g, 'w', encoding='utf-8').write(s)
