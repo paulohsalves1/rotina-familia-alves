@@ -1169,3 +1169,6 @@ body.dark-mode .long-goal-bar { background: rgba(255, 255, 255, 0.12); }
 .duda-mission-card.completed .mission-star-tag { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary-dark); }
 .mission-circle { width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid var(--border); flex-shrink: 0; background: var(--card-bg); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; }
 .duda-mission-card.completed .mission-circle { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+/* Campos do login (e-mail e senha): texto normal, sem o espaçamento usado no antigo PIN */
+#login-modal input { font-size: 15px; letter-spacing: normal; text-align: left; padding: 11px 12px; }
