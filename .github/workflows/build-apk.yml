@@ -41,6 +41,7 @@ jobs:
             fi
           done
           npx cap sync android
+          python3 android-widget/instalar.py
 
       - name: Injetar google-services.json e permissão de notificações
         env:
