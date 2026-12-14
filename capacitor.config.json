@@ -1,9 +1,15 @@
 {
   "appId": "com.familia.alves.rotina",
-  "appName": "Família Alves",
+  "appName": "Fam\u00edlia Alves",
   "webDir": "www",
   "server": {
     "url": "https://paulohsalves1.github.io/rotina-familia-alves/",
     "cleartext": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_familia",
+      "iconColor": "#3F6B4C"
+    }
   }
 }

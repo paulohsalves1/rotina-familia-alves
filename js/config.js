@@ -1,7 +1,7 @@
 // ============================================================================
 // CONFIGURAÇÕES DO FIREBASE, PONTE FINANÇAS, CONSTANTES E ESTADO INICIAL
 // ============================================================================
-const APP_VERSION_LABEL = "V3.77 - 14/12/2026 07:45";
+const APP_VERSION_LABEL = "V3.78 - 14/12/2026 08:00";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDytzPCQOItH7iUSSRwDAdMA7u1znNBIz4",

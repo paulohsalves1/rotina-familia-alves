@@ -14,3 +14,11 @@ receiver = """    <receiver android:name=".FamiliaWidget" android:exported="fals
 assert '</application>' in s, 'manifest sem </application>'
 if 'FamiliaWidget' not in s:
     open(p, 'w', encoding='utf-8').write(s.replace('</application>', receiver, 1))
+
+# Ícone das notificações push (FCM)
+s = open(p, encoding='utf-8').read()
+if 'default_notification_icon' not in s:
+    meta = '''    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_familia" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notif_familia" />
+    </application>'''
+    open(p, 'w', encoding='utf-8').write(s.replace('</application>', meta, 1))

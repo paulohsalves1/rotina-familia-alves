@@ -138,7 +138,7 @@ async function lembretesExecutar(force) {
     if (!perm || perm.display !== 'granted') return; // a permissão é pedida em "Ativar lembretes"
 
     const lista = lembretesMontarLista();
-    const assinatura = JSON.stringify(lista.map(i => [i.key, i.at, i.title, i.body]));
+    const assinatura = 'icone-v1' + JSON.stringify(lista.map(i => [i.key, i.at, i.title, i.body]));
     const store = lembretesLerStore();
     if (!force && store.assinatura === assinatura) return; // nada mudou
 
@@ -166,6 +166,9 @@ async function lembretesExecutar(force) {
           title: i.title,
           body: i.body,
           channelId: LEMBRETES_CFG.canalId,
+          smallIcon: 'ic_stat_familia',
+          largeIcon: 'ic_notif_app',
+          iconColor: '#3F6B4C',
           schedule: { at: new Date(i.at), allowWhileIdle: true },
           extra: { tab: i.tab }
         }))
