@@ -1,7 +1,7 @@
 <!--
   ============================================================================
   [NOTA INVISÍVEL PARA A IA — CONTROLE DE VERSÃO DO CÓDIGO]
-  - Versão atual: V3.71 - 10/12/2026 23:40
+  - Versão atual: V3.76 - 14/12/2026 02:00
   - Regra de atualização: Sempre que o usuário solicitar qualquer alteração ou
     atualização neste código, leia esta nota invisível, incremente o número
     sequencial em +1 (ex: V3.52 -> V3.53 -> V3.54...), atualize para a data e
@@ -42,23 +42,21 @@
       <button type="button" class="btn-profile apoio" onclick="selectPublicProfile('Apoio')">👵 Rede de Apoio (Consulta)</button>
       <button type="button" class="btn-profile duda" onclick="selectPublicProfile('Duda')">🌟 Duda (Modo Missões)</button>
       <button type="button" class="btn-install-gate" onclick="triggerInstallApp()">📲 Instalar Aplicativo no Celular</button>
-      <div id="gate-version-badge" class="version-badge-gate">V3.71 - 10/12/2026 23:40</div>
+      <div id="gate-version-badge" class="version-badge-gate">V3.76 - 14/12/2026 02:00</div>
     </div>
   </div>
 
-  <!-- MODAL DE PIN PARA ACESSO DOS RESPONSÁVEIS -->
-  <div id="pin-modal" class="modal hidden">
+  <!-- LOGIN DOS RESPONSÁVEIS (mesma conta do Finanças) -->
+  <div id="login-modal" class="modal hidden">
     <div class="modal-box">
-      <h3 id="pin-modal-title">Área dos Responsáveis</h3>
-      <p class="hint" id="pin-modal-subtitle">Digite sua senha de 4 dígitos para acessar</p>
-      <div id="pin-who-selector" class="chip-group hidden" style="justify-content:center; margin:10px 0 2px;">
-        <button type="button" class="chip-opt selected" id="pin-who-paulo" onclick="selectPinWho('Paulo')">🧔🏾 Paulo</button>
-        <button type="button" class="chip-opt" id="pin-who-isabela" onclick="selectPinWho('Isabela')">👩 Isabela</button>
-      </div>
-      <input type="password" id="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter') verifyPin()" />
+      <h3 id="login-title">Área dos Responsáveis</h3>
+      <p class="hint">Use o mesmo e-mail e senha do app de Finanças.</p>
+      <input type="email" id="login-email-rotina" autocomplete="email" placeholder="seu@email.com" style="width:100%; box-sizing:border-box; margin:6px 0;" />
+      <input type="password" id="login-senha-rotina" autocomplete="current-password" placeholder="Senha" style="width:100%; box-sizing:border-box; margin:6px 0;" onkeydown="if(event.key==='Enter') verifyLogin()" />
+      <p class="hint" id="login-erro-rotina" role="alert" style="color:#DC2626;"></p>
       <div class="modal-actions">
-        <button type="button" class="btn-secondary" onclick="closePinModal()">Cancelar</button>
-        <button type="button" class="btn-primary" onclick="verifyPin()">Entrar</button>
+        <button type="button" class="btn-secondary" onclick="closeLoginModal()">Cancelar</button>
+        <button type="button" class="btn-primary" id="login-btn-rotina" onclick="verifyLogin()">Entrar</button>
       </div>
     </div>
   </div>
@@ -425,7 +423,7 @@
       <div class="header-actions">
         <button type="button" class="btn-icon-lock" onclick="openExportModal('apoio')" title="Copiar resumo do dia ou gerar PDF">📤</button>
         <button type="button" class="btn-icon-lock" data-theme-btn onclick="toggleThemeMode()" title="Alternar tema">🌙</button>
-        <button type="button" class="btn-duda-switch" onclick="openPinModal()">🔒 Pais</button>
+        <button type="button" class="btn-duda-switch" onclick="lockApp()">🔒 Pais</button>
       </div>
     </header>
 
@@ -520,7 +518,7 @@
       <h1>Olá, Duda! 🌟</h1>
       <div class="duda-header-actions">
         <button type="button" class="btn-icon-lock" data-theme-btn onclick="toggleThemeMode()" title="Alternar tema">🌙</button>
-        <button type="button" class="btn-lock" onclick="openPinModal()">🔒 Sair</button>
+        <button type="button" class="btn-lock" onclick="lockApp()">🔒 Sair</button>
       </div>
     </header>
 
@@ -582,6 +580,7 @@
 
   <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 
@@ -625,6 +624,7 @@
   <script src="js/render-apoio.js"></script>
   <script src="js/render-admin-duda.js"></script>
   <script src="js/render-duda.js"></script>
+  <script src="js/widget.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
