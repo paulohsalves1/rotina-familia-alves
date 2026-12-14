@@ -53,7 +53,16 @@ jobs:
           sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />|' android/app/src/main/AndroidManifest.xml
 
       - name: Atualizar versionCode e compilar APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          ASSINATURA_SENHA: ${{ secrets.KEYSTORE_SENHA }}
         run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$ASSINATURA_SENHA" ]; then
+            echo "::error::Cadastre os secrets KEYSTORE_BASE64 e KEYSTORE_SENHA"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/familia.p12"
+          export ASSINATURA_ARQUIVO="$RUNNER_TEMP/familia.p12"
           sed -i "s/versionCode [0-9]\+/versionCode ${{ github.run_number }}/" android/app/build.gradle
           sed -i "s/versionName \".*\"/versionName \"1.0.${{ github.run_number }}\"/" android/app/build.gradle
           cd android
