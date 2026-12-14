@@ -80,8 +80,8 @@
         <input type="date" id="inp-ag-date" value="${escapeHTML(baseDate)}" />
         <label>Horário (opcional)</label>
         <input type="time" id="inp-ag-time" value="${escapeHTML(item ? (item.time || '') : '')}" />
-        <label>De quem é este compromisso?</label>
-        ${renderIntegrantesChips(defaultCat, 'inp-ag-cat')}
+        <label>De quem é este compromisso? (pode marcar mais de um)</label>
+        ${renderIntegrantesChips(defaultCat, 'inp-ag-cat', true)}
         <label>Repetição / Recorrência</label>
         <div class="chip-group">
           <button type="button" class="chip-opt ${defaultRec === 'none' ? 'selected' : ''}" data-val="none" onclick="selectChip(this, 'inp-ag-rec')">Uma vez</button>

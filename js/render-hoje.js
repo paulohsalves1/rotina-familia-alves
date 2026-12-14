@@ -116,14 +116,14 @@
         const isoStr = `${calCurrentYear}-${String(calCurrentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayEvents = getEventsForDate(isoStr).filter(a => {
           const cat = a.categoria === 'Casal' ? 'Família' : (a.categoria || 'Família');
-          return currentAgendaFilter === 'Todos' || cat === currentAgendaFilter;
+          return currentAgendaFilter === 'Todos' || cat.split(' + ').includes(currentAgendaFilter);
         });
         const isToday = isoStr === today;
         const isSelected = isoStr === selectedDateISO;
 
         const dots = dayEvents.slice(0, 3).map(ev => {
           const cat = ev.categoria === 'Casal' ? 'Família' : (ev.categoria || 'Família');
-          const cor = (memberMeta[cat] && memberMeta[cat].cor) || '#4A7C59';
+          const cor = (memberMeta[cat.split(' + ')[0]] && memberMeta[cat.split(' + ')[0]].cor) || '#4A7C59';
           return `<span class="cal-dot" style="background:${escapeHTML(cor)};"></span>`;
         }).join('');
 
@@ -146,14 +146,14 @@
       const filtrados = getEventsForDate(selectedDateISO)
         .filter(a => {
           const cat = a.categoria === 'Casal' ? 'Família' : (a.categoria || 'Família');
-          return currentAgendaFilter === 'Todos' || cat === currentAgendaFilter;
+          return currentAgendaFilter === 'Todos' || cat.split(' + ').includes(currentAgendaFilter);
         })
         .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
 
       document.getElementById('agenda-list').innerHTML = filtrados.length
         ? filtrados.map(a => {
             const cat = a.categoria === 'Casal' ? 'Família' : (a.categoria || 'Família');
-            const meta = memberMeta[cat] || { emoji: '📌', cor: '#4A7C59' };
+            const meta = memberMeta[cat.split(' + ')[0]] || { emoji: '📌', cor: '#4A7C59' };
             const rec = getRecorrenciaLabel(a.recorrencia);
             return `
               <div class="agenda-item">

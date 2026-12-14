@@ -184,7 +184,7 @@
       const dudaAgenda = getEventsForDate(iso)
         .filter(ev => {
           const cat = ev.categoria === 'Casal' ? 'Família' : (ev.categoria || 'Família');
-          return cat === 'Duda' || cat === 'Família';
+          return cat.includes('Duda') || cat === 'Família';
         })
         .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
 

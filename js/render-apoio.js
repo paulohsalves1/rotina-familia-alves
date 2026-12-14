@@ -19,7 +19,7 @@
       const dudaAgenda = getEventsForDate(iso)
         .filter(ev => {
           const cat = ev.categoria === 'Casal' ? 'Família' : (ev.categoria || 'Família');
-          return cat === 'Duda' || cat === 'Família';
+          return cat.includes('Duda') || cat === 'Família';
         })
         .sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99'));
 
@@ -30,7 +30,7 @@
             return `
               <div class="agenda-item">
                 <div>
-                  <span class="agenda-tag">${cat === 'Duda' ? '🌟 Duda' : '🏡 Família'}</span>
+                  <span class="agenda-tag">${cat === 'Família' ? '🏡 Família' : '🌟 ' + escapeHTML(cat)}</span>
                   <strong>${a.time ? escapeHTML(a.time) + ' - ' : ''}</strong>${escapeHTML(a.titulo)}
                   ${rec ? `<span class="valor-pill">${escapeHTML(rec)}</span>` : ''}
                 </div>

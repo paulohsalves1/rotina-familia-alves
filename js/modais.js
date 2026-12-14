@@ -72,13 +72,26 @@
       document.getElementById(hiddenInputId).value = el.dataset.val;
     }
 
-    function renderIntegrantesChips(selectedValue, hiddenId) {
+    function toggleChip(el, hiddenInputId) {
+      const group = el.parentElement;
+      const val = el.dataset.val;
+      el.classList.toggle('selected');
+      // "Família" já inclui todos: não combina com nomes
+      group.querySelectorAll('.chip-opt').forEach(c => {
+        if (c !== el && (val === 'Família' || c.dataset.val === 'Família')) c.classList.remove('selected');
+      });
+      if (!group.querySelector('.selected')) el.classList.add('selected');
+      document.getElementById(hiddenInputId).value =
+        [...group.querySelectorAll('.selected')].map(c => c.dataset.val).join(' + ');
+    }
+
+    function renderIntegrantesChips(selectedValue, hiddenId, multi) {
       const lista = appState.integrantes || DEFAULT_INTEGRANTES;
       return `
         <div class="chip-group">
           ${lista.map(m => `
-            <button type="button" class="chip-opt ${m.nome === selectedValue ? 'selected' : ''}"
-              data-val="${escapeHTML(m.nome)}" onclick="selectChip(this, '${hiddenId}')">${escapeHTML(m.emoji)} ${escapeHTML(m.nome)}</button>
+            <button type="button" class="chip-opt ${(multi ? String(selectedValue).split(' + ').includes(m.nome) : m.nome === selectedValue) ? 'selected' : ''}"
+              data-val="${escapeHTML(m.nome)}" onclick="${multi ? 'toggleChip' : 'selectChip'}(this, '${hiddenId}')">${escapeHTML(m.emoji)} ${escapeHTML(m.nome)}</button>
           `).join('')}
         </div>
         <input type="hidden" id="${hiddenId}" value="${escapeHTML(selectedValue)}" />
