@@ -1,1 +1,24 @@
-
+name: Atualizar pelo zip
+on: workflow_dispatch
+permissions:
+  contents: write
+  pages: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          ZIP=$(ls rotina-familia-alves-*.zip | sort -V | tail -1)
+          unzip -qo "$ZIP" -d /tmp/z
+          rm -rf /tmp/z/rotina-familia-alves-main/.github
+          cp -a /tmp/z/rotina-familia-alves-main/. .
+          rm rotina-familia-alves-*.zip
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Atualiza projeto pelo zip"
+          git push
+      - run: gh api -X POST repos/${{ github.repository }}/pages/builds || true
+        env:
+          GH_TOKEN: ${{ github.token }}
