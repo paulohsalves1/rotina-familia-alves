@@ -22,3 +22,16 @@ if 'default_notification_icon' not in s:
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notif_familia" />
     </application>'''
     open(p, 'w', encoding='utf-8').write(s.replace('</application>', meta, 1))
+
+# Permissão de alarme exato (lembretes dos remédios no horário certo)
+# Android 12: SCHEDULE_EXACT_ALARM; Android 13+: USE_EXACT_ALARM (concedida automaticamente)
+s = open(p, encoding='utf-8').read()
+permissoes = [
+    ('SCHEDULE_EXACT_ALARM', '<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />'),
+    ('USE_EXACT_ALARM', '<uses-permission android:name="android.permission.USE_EXACT_ALARM" />'),
+]
+for nome, linha in permissoes:
+    if 'android.permission.' + nome + '"' not in s:
+        assert '</manifest>' in s, 'manifest sem </manifest>'
+        s = s.replace('</manifest>', '    ' + linha + '\n</manifest>', 1)
+open(p, 'w', encoding='utf-8').write(s)
