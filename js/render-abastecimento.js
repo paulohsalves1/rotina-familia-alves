@@ -7,7 +7,7 @@
       const stats = computeFuelAnalytics('Todos');
 
       sumEl.innerHTML = `
-        <div class="finance-summary-grid">
+        <div class="finance-summary-grid" style="grid-template-columns: repeat(2, 1fr);">
           <div class="finance-stat-box">
             <span>Média Consumo</span>
             <strong>${stats.mediaGeralKmL ? `${stats.mediaGeralKmL.toFixed(1).replace('.', ',')} km/L` : '-- km/L'}</strong>
@@ -19,6 +19,10 @@
           <div class="finance-stat-box">
             <span>Último Odôm.</span>
             <strong>${stats.maiorOdometro > 0 ? `${stats.maiorOdometro.toLocaleString('pt-BR')} km` : '--'}</strong>
+          </div>
+          <div class="finance-stat-box">
+            <span>KM no Mês</span>
+            <strong>${stats.kmMes !== null ? `${stats.kmMes.toLocaleString('pt-BR')} km` : '--'}</strong>
           </div>
         </div>
       `;

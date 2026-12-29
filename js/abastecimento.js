@@ -91,6 +91,29 @@
         }
       });
 
+      // KM rodados no mês: por veículo, maior odômetro do mês − maior odômetro antes do mês
+      const inicioMes = `${currentMonthPrefix}-01`;
+      const odomPorVeiculo = {};
+      allSorted.forEach(r => {
+        const v = r.veiculo || 'Carro';
+        const km = Number(r.odometro) || 0;
+        const d = r.date || '';
+        if (!odomPorVeiculo[v]) odomPorVeiculo[v] = { antes: 0, noMes: 0 };
+        if (d && d < inicioMes) {
+          odomPorVeiculo[v].antes = Math.max(odomPorVeiculo[v].antes, km);
+        } else if (d.startsWith(currentMonthPrefix)) {
+          odomPorVeiculo[v].noMes = Math.max(odomPorVeiculo[v].noMes, km);
+        }
+      });
+      let kmMes = 0;
+      let temKmMes = false;
+      Object.values(odomPorVeiculo).forEach(x => {
+        if (x.antes > 0 && x.noMes > x.antes) {
+          kmMes += x.noMes - x.antes;
+          temKmMes = true;
+        }
+      });
+
       const mediaGeralKmL = totalLitrosCalc > 0 ? (totalKmCalc / totalLitrosCalc) : null;
       const mediaCustoKm = totalKmCalc > 0 ? (totalCustoCalc / totalKmCalc) : null;
 
@@ -103,7 +126,8 @@
         ultimoKmPorLitro,
         mediaGeralKmL,
         mediaCustoKm,
-        maiorOdometro
+        maiorOdometro,
+        kmMes: temKmMes ? kmMes : null
       };
     }
 
